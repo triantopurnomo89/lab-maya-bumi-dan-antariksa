@@ -3,34 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Lab Maya IPAS: Gravitasi & Orbit Tata Surya</title>
+<title>MPI Ruang Murid - Bumi dan Antariksa (Projek IPAS)</title>
 <style>
-  /* RESET & DASAR OFFLINE SYSTEM FONT */
+  :root {
+    --bg-outer: #0f172a;
+    --bg-canvas: #f8fafc;
+    --bg-card: #ffffff;
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  :root {
-    --bg-dark: #070b14;
-    --panel-bg: #111827;
-    --panel-border: #1f2937;
-    --accent-blue: #3b82f6;
-    --accent-cyan: #06b6d4;
-    --accent-amber: #f59e0b;
-    --accent-emerald: #10b981;
-    --accent-rose: #f43f5e;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-  }
-
-  body {
-    background-color: #000;
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-outer);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--text-main);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  /* Kanvas Utama Rasio 16:9 (1280 x 720) */
+  #stage-wrapper {
     width: 100vw;
     height: 100vh;
     display: flex;
@@ -39,1759 +60,2067 @@
     overflow: hidden;
   }
 
-  /* CONTAINER UTAMA TETAP 16:9 */
-  #lab-container {
-    width: min(100vw, calc(100vh * 16 / 9));
-    height: min(100vh, calc(100vw * 9 / 16));
-    background: var(--bg-dark);
-    border: 2px solid #334155;
-    border-radius: 12px;
-    display: grid;
-    grid-template-rows: 9% 6% 85%;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.9);
-  }
-
-  /* HEADER LAB */
-  header {
-    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
-    border-bottom: 1px solid #334155;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 2%;
-  }
-
-  .header-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .badge {
-    background: var(--accent-blue);
-    color: #fff;
-    font-weight: 800;
-    font-size: clamp(9px, 1vw, 13px);
-    padding: 3px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-  }
-
-  h1 {
-    font-size: clamp(12px, 1.4vw, 19px);
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .subtitle {
-    font-size: clamp(9px, 0.95vw, 12px);
-    color: var(--accent-cyan);
-  }
-
-  .header-controls {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  /* PROGRESS & LANGKAH EKSPERIMEN */
-  #step-bar {
-    background: #0b1120;
-    border-bottom: 1px solid #1e293b;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 2%;
-    font-size: clamp(9px, 0.95vw, 13px);
-  }
-
-  .steps-list {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-
-  .step-pill {
-    padding: 2px 10px;
-    border-radius: 99px;
-    background: #1e293b;
-    color: var(--text-muted);
-    font-weight: 600;
-    border: 1px solid transparent;
-    transition: all 0.2s;
-  }
-
-  .step-pill.active {
-    background: rgba(59, 130, 246, 0.2);
-    color: #60a5fa;
-    border-color: var(--accent-blue);
-  }
-
-  .step-pill.done {
-    background: rgba(16, 185, 129, 0.2);
-    color: #34d399;
-    border-color: var(--accent-emerald);
-  }
-
-  .progress-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 24%;
-  }
-
-  .progress-track {
-    flex: 1;
-    height: 8px;
-    background: #1e293b;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  #progress-fill {
-    width: 20%;
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald));
-    transition: width 0.3s ease;
-  }
-
-  /* AREA KERJA UTAMA (3 KOLOM) */
-  main {
-    display: grid;
-    grid-template-columns: 24% 50% 26%;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .panel {
-    background: var(--panel-bg);
-    padding: 1.5% 4%;
+  #app-canvas {
+    width: 1280px;
+    height: 720px;
+    background-color: var(--bg-canvas);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     display: flex;
     flex-direction: column;
-    gap: 1.5%;
-    overflow-y: auto;
-  }
-
-  .panel-left {
-    border-right: 1px solid #1f2937;
-  }
-
-  .panel-right {
-    border-left: 1px solid #1f2937;
-  }
-
-  .section-box {
-    background: #182235;
-    border: 1px solid #2a3852;
-    border-radius: 8px;
-    padding: 8px 10px;
-  }
-
-  .section-title {
-    font-size: clamp(9px, 0.95vw, 12px);
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--accent-cyan);
-    font-weight: 700;
-    margin-bottom: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* TOMBOL & ALAT */
-  .btn {
-    border: none;
-    border-radius: 6px;
-    padding: 6px 10px;
-    font-size: clamp(10px, 0.95vw, 13px);
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    color: #fff;
-    background: #27354f;
-    border: 1px solid #3b4e72;
-  }
-
-  .btn:hover {
-    filter: brightness(1.15);
-  }
-
-  .btn:active {
-    transform: scale(0.97);
-  }
-
-  .btn-primary {
-    background: var(--accent-blue);
-    border-color: #60a5fa;
-  }
-
-  .btn-success {
-    background: var(--accent-emerald);
-    border-color: #34d399;
-    color: #022c22;
-    font-weight: 700;
-  }
-
-  .btn-danger {
-    background: var(--accent-rose);
-    border-color: #fb7185;
-  }
-
-  .btn-amber {
-    background: var(--accent-amber);
-    border-color: #fcd34d;
-    color: #271500;
-    font-weight: 700;
-  }
-
-  .btn.active-tool {
-    background: rgba(6, 182, 212, 0.25);
-    border-color: var(--accent-cyan);
-    color: #67e8f9;
-    box-shadow: inset 0 0 8px rgba(6, 182, 212, 0.4);
-  }
-
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-
-  /* BAHAN / BENDA LANGIT (DRAGGABLE & CLICKABLE) */
-  .celestial-palette {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-
-  .body-item {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 6px;
-    padding: 6px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    cursor: grab;
-    transition: border-color 0.2s, transform 0.1s;
-  }
-
-  .body-item:hover {
-    border-color: var(--accent-amber);
-    background: #162238;
-  }
-
-  .body-item.selected {
-    border-color: var(--accent-amber);
-    background: rgba(245, 158, 11, 0.15);
-  }
-
-  .planet-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    transform-origin: center center;
     flex-shrink: 0;
   }
 
-  .body-info {
+  /* Header Persistent (Slide > 1) */
+  #app-header {
+    height: 68px;
+    background-color: #ffffff;
+    border-bottom: 2px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .badge-mapel {
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  #header-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .progress-box {
     display: flex;
     flex-direction: column;
-    line-height: 1.15;
+    align-items: flex-end;
+    gap: 4px;
   }
 
-  .body-name {
-    font-size: clamp(10px, 0.95vw, 12px);
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .body-meta {
-    font-size: clamp(8px, 0.8vw, 10px);
+  .progress-label {
+    font-size: 13px;
+    font-weight: 600;
     color: var(--text-muted);
   }
 
-  /* SLIDER VARIABEL */
-  .control-group {
-    margin-bottom: 6px;
-  }
-
-  .control-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: clamp(9px, 0.9vw, 12px);
-    margin-bottom: 2px;
-    color: #cbd5e1;
-  }
-
-  .control-val {
-    color: var(--accent-amber);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--accent-cyan);
-    height: 6px;
-    background: #0f172a;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-
-  /* AREA SIMULASI TENGAH (CANVAS) */
-  .workspace {
-    position: relative;
-    background: radial-gradient(circle at center, #0f172a 0%, #030712 100%);
-    display: flex;
-    flex-direction: column;
+  .progress-track {
+    width: 180px;
+    height: 10px;
+    background-color: #e2e8f0;
+    border-radius: 99px;
     overflow: hidden;
   }
 
-  #sim-canvas {
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary-light), var(--accent));
+    transition: width 0.35s ease;
+  }
+
+  /* Area Konten Utama */
+  #app-content {
+    flex: 1;
+    padding: 22px 32px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Footer Persistent (Slide > 1) */
+  #app-footer {
+    height: 64px;
+    background-color: #ffffff;
+    border-top: 2px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .footer-guide {
+    font-size: 14px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+
+  .footer-nav {
+    display: flex;
+    gap: 12px;
+  }
+
+  /* Tombol Standar Ramah Sentuh */
+  .btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 11px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease, background-color 0.2s ease, opacity 0.2s ease;
+    min-height: 44px;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background-color: var(--primary-light);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    background-color: var(--primary);
+  }
+
+  .btn-secondary {
+    background-color: #e2e8f0;
+    color: var(--text-main);
+  }
+
+  .btn-outline {
+    background-color: #ffffff;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+  }
+
+  .btn-accent {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn-sm {
+    padding: 7px 14px;
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  /* SLIDE 1: SAMPUL */
+  .cover-slide {
     width: 100%;
     height: 100%;
-    display: block;
-    touch-action: none;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 50px 64px;
+    position: relative;
   }
 
-  .canvas-hud-top {
+  .cover-info {
+    max-width: 680px;
+    z-index: 2;
+  }
+
+  .cover-tag {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 8px 18px;
+    border-radius: 99px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    margin-bottom: 20px;
+  }
+
+  .cover-title {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 18px;
+    letter-spacing: -0.5px;
+  }
+
+  .cover-subtitle {
+    font-size: 19px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    margin-bottom: 32px;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 38px;
+    background-color: rgba(15, 23, 42, 0.45);
+    padding: 16px 22px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .meta-item span {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #94a3b8;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .meta-item strong {
+    font-size: 16px;
+    color: #ffffff;
+  }
+
+  .btn-start {
+    background-color: #f59e0b;
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 800;
+    padding: 16px 36px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+  }
+
+  /* Ilustrasi CSS Orbital di Sampul */
+  .cover-visual {
+    width: 380px;
+    height: 380px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .orbit-ring {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+  }
+
+  .orbit-1 { width: 210px; height: 210px; }
+  .orbit-2 { width: 310px; height: 310px; }
+  .orbit-3 { width: 380px; height: 380px; }
+
+  .sun-core {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b, #ea580c);
+    box-shadow: 0 0 45px rgba(245, 158, 11, 0.7);
+    z-index: 2;
+  }
+
+  .planet-dot {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .p-earth {
+    width: 30px;
+    height: 30px;
+    background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8);
+    top: -15px;
+    left: 90px;
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.8);
+  }
+
+  .p-saturn {
+    width: 34px;
+    height: 34px;
+    background: radial-gradient(circle at 30% 30%, #fde68a, #d97706);
+    bottom: 35px;
+    right: 22px;
+  }
+
+  /* SLIDE 2: MENU PEMBELAJARAN */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-top: 12px;
+    flex: 1;
+  }
+
+  .menu-card {
+    background-color: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, border-color 0.2s ease;
+  }
+
+  .menu-card:active {
+    transform: scale(0.985);
+    border-color: var(--primary-light);
+  }
+
+  .menu-card-top {
     display: flex;
     justify-content: space-between;
-    pointer-events: none;
+    align-items: flex-start;
+    margin-bottom: 12px;
   }
 
-  .hud-pill {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid #334155;
+  .menu-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+  }
+
+  .status-pill {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 99px;
+  }
+
+  .status-todo {
+    background-color: #f1f5f9;
+    color: #475569;
+  }
+
+  .status-progress {
+    background-color: var(--warning-soft);
+    color: var(--warning);
+  }
+
+  .status-done {
+    background-color: var(--success-soft);
+    color: var(--success);
+  }
+
+  .menu-card h3 {
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--text-main);
+  }
+
+  .menu-card p {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .sub-list-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .sub-chip {
+    font-size: 12px;
+    font-weight: 600;
     padding: 4px 10px;
     border-radius: 6px;
-    font-size: clamp(9px, 0.9vw, 12px);
-    color: #e2e8f0;
-    backdrop-filter: blur(4px);
+    background-color: #f1f5f9;
+    color: var(--text-muted);
+    border: 1px solid #cbd5e1;
   }
 
-  .canvas-hud-bottom {
-    position: absolute;
-    bottom: 10px;
-    left: 10px;
-    right: 10px;
+  .sub-chip.done {
+    background-color: var(--success-soft);
+    color: var(--success);
+    border-color: #86efac;
+  }
+
+  /* SLIDE 3: TUJUAN PEMBELAJARAN */
+  .tp-banner {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    color: #ffffff;
+    padding: 20px 26px;
+    border-radius: var(--radius-md);
+    margin-bottom: 20px;
+  }
+
+  .tp-banner h2 {
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    opacity: 0.9;
+    margin-bottom: 6px;
+  }
+
+  .tp-banner p {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    flex: 1;
+  }
+
+  .roadmap-step {
+    background-color: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
+  }
+
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+
+  .roadmap-step h4 {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--primary);
+  }
+
+  .roadmap-step p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+
+  /* LAYOUT MATERI LENGKAP (2 KOLOM) */
+  .submateri-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tab-pill {
+    flex: 1;
+    background-color: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tab-pill.active {
+    border-color: var(--primary-light);
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .tab-pill.completed {
+    border-color: #16a34a;
+  }
+
+  .materi-split {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel-box {
+    background-color: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .panel-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 10px;
+    display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .sim-controls-bar {
-    display: flex;
-    gap: 6px;
-    background: rgba(15, 23, 42, 0.9);
-    padding: 6px;
-    border-radius: 8px;
-    border: 1px solid #334155;
+  .concept-text {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-main);
+    margin-bottom: 12px;
   }
 
-  /* TABEL PERBANDINGAN & OBSERVASI */
-  .data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: clamp(8px, 0.85vw, 11px);
+  .concept-list {
+    padding-left: 20px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text-main);
+    margin-bottom: 12px;
   }
 
-  .data-table th, .data-table td {
-    border: 1px solid #2a3852;
-    padding: 4px 5px;
-    text-align: center;
+  .concept-list li {
+    margin-bottom: 6px;
   }
 
-  .data-table th {
-    background: #0f172a;
-    color: var(--accent-cyan);
-    font-weight: 700;
-  }
-
-  .status-badge {
-    padding: 2px 5px;
-    border-radius: 4px;
-    font-weight: 700;
-    font-size: clamp(8px, 0.75vw, 10px);
-  }
-
-  .st-stable { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-  .st-escape { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-  .st-crash { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
-
-  .log-box {
-    background: #0b1120;
-    border: 1px solid #1e293b;
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: clamp(9px, 0.88vw, 11.5px);
-    line-height: 1.35;
-    color: #cbd5e1;
-    max-height: 85px;
-    overflow-y: auto;
-  }
-
-  .conclusion-box {
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    border-radius: 6px;
-    padding: 7px 9px;
-    font-size: clamp(9px, 0.88vw, 11.5px);
-    line-height: 1.35;
-    color: #ecfdf5;
-  }
-
-  /* MODAL PANDUAN / KESIMPULAN */
-  #modal-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.85);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 50;
-    padding: 4%;
-  }
-
-  .modal-card {
-    background: #111827;
-    border: 2px solid var(--accent-cyan);
-    border-radius: 12px;
-    width: 72%;
-    max-height: 85%;
-    padding: 20px;
+  /* DIAGRAM INTERAKTIF SUBMATERI 1: LAPISAN BUMI */
+  .earth-layers-wrap {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 12px;
+    margin-top: 6px;
+  }
+
+  .layer-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .layer-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .layer-btn.selected {
+    outline: 3px solid #0f172a;
+    transform: scale(1.01);
+  }
+
+  .l-kerak { background: linear-gradient(90deg, #15803d, #0369a1); }
+  .l-mantel { background: linear-gradient(90deg, #b91c1c, #ea580c); }
+  .l-inti-luar { background: linear-gradient(90deg, #d97706, #f59e0b); color: #0f172a; }
+  .l-inti-dalam { background: linear-gradient(90deg, #fef08a, #fde047); color: #0f172a; border: 2px solid #ca8a04; }
+
+  /* INTERAKSI SUBMATERI 2: URUTKAN LANGKAH (NAIK/TURUN) */
+  .sort-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .sort-item {
+    background-color: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sort-item-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    flex: 1;
+  }
+
+  .sort-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-move {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: #ffffff;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-move:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* INTERAKSI SUBMATERI 3: MENJODOHKAN PASANGAN KONSEP */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .match-card {
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background-color: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  .match-card.active {
+    border-color: var(--primary-light);
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .match-card.matched {
+    border-color: #16a34a;
+    background-color: var(--success-soft);
+    color: var(--success);
+    cursor: default;
+  }
+
+  /* INTERAKSI SUBMATERI 4: KLASIFIKASI BENAR / SALAH */
+  .tf-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .tf-row {
+    background-color: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  .tf-statement {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tf-choice {
+    flex: 1;
+    padding: 8px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    background-color: #ffffff;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+
+  .tf-choice.selected {
+    border-color: var(--primary-light);
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* KOTAK UMPAN BALIK LANGSUNG */
+  .feedback-box {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    line-height: 1.45;
+    border-left: 5px solid;
+  }
+
+  .fb-success {
+    background-color: var(--success-soft);
+    border-color: var(--success);
+    color: #14532d;
+  }
+
+  .fb-error {
+    background-color: var(--danger-soft);
+    border-color: var(--danger);
+    color: #7f1d1d;
+  }
+
+  .fb-info {
+    background-color: var(--primary-soft);
+    border-color: var(--primary-light);
+    color: #1e3a8a;
+  }
+
+  /* SLIDE 5: LATIHAN SOAL ANALITIS */
+  .quiz-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .quiz-nav-dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .q-dot {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background-color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .q-dot.active {
+    border-color: var(--primary-light);
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .q-dot.answered-ok {
+    border-color: var(--success);
+    background-color: var(--success-soft);
+    color: var(--success);
+  }
+
+  .q-dot.answered-no {
+    border-color: var(--danger);
+    background-color: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .quiz-card {
+    background-color: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 22px 26px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     overflow-y: auto;
   }
 
-  .modal-card h2 {
-    color: var(--accent-cyan);
-    font-size: clamp(14px, 1.5vw, 20px);
-  }
-
-  .modal-card p, .modal-card li {
-    font-size: clamp(11px, 1.05vw, 14px);
-    line-height: 1.5;
-    color: #e2e8f0;
-  }
-
-  .quiz-option {
-    background: #1e293b;
-    border: 1px solid #334155;
-    padding: 8px 12px;
+  .case-badge {
+    display: inline-block;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 12px;
     border-radius: 6px;
-    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  .quiz-question {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    color: var(--text-main);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .option-btn {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background-color: #f8fafc;
     text-align: left;
-    color: #fff;
-    font-size: clamp(10px, 1vw, 13px);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
   }
 
-  .quiz-option:hover {
-    border-color: var(--accent-blue);
+  .option-btn.selected-correct {
+    border-color: var(--success);
+    background-color: var(--success-soft);
+    color: #14532d;
   }
 
-  .quiz-option.correct {
-    background: rgba(16, 185, 129, 0.25);
-    border-color: var(--accent-emerald);
+  .option-btn.selected-wrong {
+    border-color: var(--danger);
+    background-color: var(--danger-soft);
+    color: #7f1d1d;
   }
 
-  .quiz-option.wrong {
-    background: rgba(244, 63, 94, 0.25);
-    border-color: var(--accent-rose);
+  /* SLIDE 6: REFLEKSI PEMBELAJARAN */
+  .refleksi-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
   }
 
-  /* SCROLLBAR HALUS */
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: #0f172a; }
-  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .self-check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    background-color: #f8fafc;
+    gap: 12px;
+  }
+
+  .self-check-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .self-check-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-status {
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    background-color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-status.paham {
+    border-color: var(--success);
+    background-color: var(--success-soft);
+    color: var(--success);
+  }
+
+  .btn-status.ulang {
+    border-color: var(--warning);
+    background-color: var(--warning-soft);
+    color: var(--warning);
+  }
+
+  textarea.reflection-note {
+    width: 100%;
+    height: 110px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: none;
+    margin-top: 8px;
+    user-select: text;
+  }
+
+  textarea.reflection-note:focus {
+    outline: none;
+    border-color: var(--primary-light);
+  }
+
+  .rekomendasi-card {
+    background-color: var(--warning-soft);
+    border: 2px solid #fcd34d;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
 </style>
 </head>
 <body>
 
-<div id="lab-container">
-  <!-- HEADER -->
-  <header>
-    <div class="header-title">
-      <span class="badge">PROJEK IPAS • FASE E / X</span>
-      <div>
-        <h1>LAB MAYA: BUMI & ANTARIKSA (GRAVITASI & ORBIT)</h1>
-        <div class="subtitle">Eksplorasi Proporsi Tata Surya & Hukum Gravitasi Universal</div>
+<div id="stage-wrapper">
+  <div id="app-canvas">
+    <!-- Header Dinamis (Disembunyikan di Slide 1) -->
+    <header id="app-header" style="display: none;">
+      <div class="header-left">
+        <span class="badge-mapel">PROJEK IPAS • FASE E</span>
+        <h1 id="header-title">Menu Pembelajaran</h1>
       </div>
-    </div>
-    <div class="header-controls">
-      <button class="btn" id="btn-guide" title="Panduan Praktikum">📘 Panduan</button>
-      <button class="btn btn-amber" id="btn-eval" title="Uji Pemahaman & Kesimpulan">🎓 Kesimpulan Akhir</button>
-    </div>
-  </header>
-
-  <!-- INDIKATOR LANGKAH & PROGRES EKSPERIMEN -->
-  <div id="step-bar">
-    <div class="steps-list" id="steps-indicator">
-      <span class="step-pill active" data-step="1">1. Pilih Alat</span>
-      <span class="step-pill" data-step="2">2. Tempatkan Benda</span>
-      <span class="step-pill" data-step="3">3. Atur Variabel</span>
-      <span class="step-pill" data-step="4">4. Uji Orbit</span>
-      <span class="step-pill" data-step="5">5. Bandingkan Skenario</span>
-    </div>
-    <div class="progress-wrapper">
-      <span style="color:var(--text-muted); white-space:nowrap;">Progres Lab:</span>
-      <div class="progress-track">
-        <div id="progress-fill"></div>
+      <div class="header-right">
+        <div class="progress-box">
+          <span class="progress-label" id="progress-text">Progres Belajar: 0%</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-bar"></div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btn-home">Menu Utama</button>
       </div>
-      <span id="progress-text" style="font-weight:700; color:var(--accent-emerald);">20%</span>
-    </div>
-  </div>
+    </header>
 
-  <!-- KONTEN UTAMA -->
-  <main>
-    <!-- PANEL KIRI: ALAT, BAHAN & VARIABEL -->
-    <section class="panel panel-left">
-      <!-- 1. PEMILIHAN ALAT LAB -->
-      <div class="section-box">
-        <div class="section-title">
-          <span>1. Alat Instrumen Lab</span>
-          <span id="active-tool-label" style="color:#fbbf24;">Vektor & Lintasan</span>
-        </div>
-        <div class="grid-2">
-          <button class="btn active-tool" data-tool="vector" id="tool-vector">🧭 Vektor Gaya</button>
-          <button class="btn" data-tool="ruler" id="tool-ruler">📏 Penggaris AU</button>
-          <button class="btn" data-tool="gravity" id="tool-gravity">🌐 Medan Gravitasi</button>
-          <button class="btn" data-tool="scale" id="tool-scale">⚖️ Proporsi Ukuran</button>
-        </div>
+    <!-- Kontainer Slide Utama -->
+    <main id="app-content"></main>
+
+    <!-- Footer Dinamis (Disembunyikan di Slide 1) -->
+    <footer id="app-footer" style="display: none;">
+      <div class="footer-guide" id="footer-guide">
+        <span>Panduan: Pilih menu untuk mulai mengeksplorasi konsep.</span>
       </div>
-
-      <!-- 2. PEMILIHAN BAHAN (BENDA LANGIT) -->
-      <div class="section-box">
-        <div class="section-title">
-          <span>2. Bahan Benda Langit</span>
-          <span style="font-size:10px; color:#94a3b8;">Klik / Tarik ke Ruang</span>
-        </div>
-        <div class="celestial-palette" id="celestial-palette">
-          <div class="body-item selected" draggable="true" data-type="mercury">
-            <div class="planet-dot" style="background:#a8a29e;"></div>
-            <div class="body-info">
-              <span class="body-name">Merkurius</span>
-              <span class="body-meta">0.39 AU • 0.055 M⊕</span>
-            </div>
-          </div>
-          <div class="body-item" draggable="true" data-type="earth">
-            <div class="planet-dot" style="background:#3b82f6; box-shadow:0 0 6px #60a5fa;"></div>
-            <div class="body-info">
-              <span class="body-name">Bumi</span>
-              <span class="body-meta">1.00 AU • 1.00 M⊕</span>
-            </div>
-          </div>
-          <div class="body-item" draggable="true" data-type="jupiter">
-            <div class="planet-dot" style="background:linear-gradient(135deg,#d97706,#fef3c7,#b45309);"></div>
-            <div class="body-info">
-              <span class="body-name">Jupiter</span>
-              <span class="body-meta">5.20 AU • 318 M⊕</span>
-            </div>
-          </div>
-          <div class="body-item" draggable="true" data-type="comet">
-            <div class="planet-dot" style="background:#22d3ee; box-shadow:0 0 8px #22d3ee;"></div>
-            <div class="body-info">
-              <span class="body-name">Komet Halley</span>
-              <span class="body-meta">Eksentris • Es/Debu</span>
-            </div>
-          </div>
-        </div>
-        <div style="margin-top:6px; display:flex; gap:6px;">
-          <button class="btn btn-primary" style="flex:1;" id="btn-add-body">+ Luncurkan Benda</button>
-          <button class="btn" id="btn-preset-solar" title="Muat Sistem Tata Surya Proporsional">🌌 Preset Surya</button>
-        </div>
+      <div class="footer-nav">
+        <button class="btn btn-secondary" id="btn-prev">← Kembali</button>
+        <button class="btn btn-primary" id="btn-next">Lanjut →</button>
       </div>
-
-      <!-- 3. PENGATURAN VARIABEL FISIKA -->
-      <div class="section-box" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
-        <div>
-          <div class="section-title">
-            <span>3. Variabel Eksperimen</span>
-            <span style="color:#34d399;">Dua Arah</span>
-          </div>
-
-          <div class="control-group">
-            <div class="control-label">
-              <span>Massa Bintang Pusat (M☉)</span>
-              <span class="control-val" id="val-sun-mass">1.00 M☉</span>
-            </div>
-            <input type="range" id="slider-sun-mass" min="0.2" max="2.5" step="0.1" value="1.0">
-          </div>
-
-          <div class="control-group">
-            <div class="control-label">
-              <span>Jarak Awal dari Matahari (r)</span>
-              <span class="control-val" id="val-distance">1.00 AU</span>
-            </div>
-            <input type="range" id="slider-distance" min="0.4" max="3.0" step="0.1" value="1.0">
-          </div>
-
-          <div class="control-group">
-            <div class="control-label">
-              <span>Kecepatan Tangensial Awal (v)</span>
-              <span class="control-val" id="val-velocity">29.8 km/s</span>
-            </div>
-            <input type="range" id="slider-velocity" min="5" max="60" step="0.5" value="29.8">
-          </div>
-        </div>
-
-        <div style="background:#0f172a; padding:6px 8px; border-radius:6px; border:1px dashed #334155; font-size:clamp(9px,0.85vw,11px); color:#94a3b8;">
-          💡 <strong>Tip Interaktif:</strong> Anda juga dapat <em>menarik langsung</em> planet atau panah kecepatan di layar simulasi!
-        </div>
-      </div>
-    </section>
-
-    <!-- PANEL TENGAH: CANVAS SIMULASI RUANG ANGKASA -->
-    <section class="workspace" id="workspace-drop">
-      <div class="canvas-hud-top">
-        <div class="hud-pill" id="hud-formula">
-          F = G·(M·m)/r² | v_orbit = √(G·M/r)
-        </div>
-        <div class="hud-pill" id="hud-telemetry">
-          Waktu Simulasi: <strong id="sim-days">0</strong> Hari Bumi
-        </div>
-      </div>
-
-      <canvas id="sim-canvas"></canvas>
-
-      <div class="canvas-hud-bottom">
-        <div class="sim-controls-bar">
-          <button class="btn btn-success" id="btn-play-pause">▶ Jalankan</button>
-          <button class="btn" id="btn-step" title="Maju 1 Langkah Waktu">⏭ Langkah</button>
-          <button class="btn btn-danger" id="btn-reset">↺ Reset</button>
-        </div>
-
-        <div class="sim-controls-bar">
-          <button class="btn btn-amber" id="btn-record-a">📌 Simpan Skenario A</button>
-          <button class="btn btn-primary" id="btn-record-b">📌 Simpan Skenario B</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANEL KANAN: PENGAMATAN, PERBANDINGAN & KESIMPULAN -->
-    <section class="panel panel-right">
-      <!-- HASIL PENGAMATAN LANGSUNG -->
-      <div class="section-box">
-        <div class="section-title">
-          <span>4. Hasil Pengamatan Real-Time</span>
-          <span id="orbit-status-badge" class="status-badge st-stable">SIAP UJI</span>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; font-size:clamp(9px,0.88vw,11.5px); margin-bottom:6px;">
-          <div style="background:#0f172a; padding:5px; border-radius:5px;">
-            <div style="color:#94a3b8;">Gaya Gravitasi (F)</div>
-            <div style="font-weight:700; color:#38bdf8;" id="obs-force">3.54 × 10²² N</div>
-          </div>
-          <div style="background:#0f172a; padding:5px; border-radius:5px;">
-            <div style="color:#94a3b8;">Kecepatan Orbital (v)</div>
-            <div style="font-weight:700; color:#fbbf24;" id="obs-speed">29.8 km/s</div>
-          </div>
-          <div style="background:#0f172a; padding:5px; border-radius:5px;">
-            <div style="color:#94a3b8;">Jarak Saat Ini (r)</div>
-            <div style="font-weight:700; color:#a78bfa;" id="obs-dist">1.00 AU</div>
-          </div>
-          <div style="background:#0f172a; padding:5px; border-radius:5px;">
-            <div style="color:#94a3b8;">Bentuk Lintasan</div>
-            <div style="font-weight:700; color:#34d399;" id="obs-shape">Lingkaran / Elips</div>
-          </div>
-        </div>
-        <div class="log-box" id="observation-log">
-          Pilih alat & bahan di panel kiri, lalu tekan <strong>Jalankan</strong> untuk mengamati interaksi gravitasi.
-        </div>
-      </div>
-
-      <!-- PERBANDINGAN DUA SKENARIO (A vs B) -->
-      <div class="section-box">
-        <div class="section-title">
-          <span>5. Perbandingan Skenario (A vs B)</span>
-          <button id="btn-clear-comp" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:10px;">Hapus</button>
-        </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Parameter</th>
-              <th>Skenario A</th>
-              <th>Skenario B</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Benda & Massa M☉</td>
-              <td id="comp-a-body">-</td>
-              <td id="comp-b-body">-</td>
-            </tr>
-            <tr>
-              <td>Jarak (r) / Kec (v)</td>
-              <td id="comp-a-var">-</td>
-              <td id="comp-b-var">-</td>
-            </tr>
-            <tr>
-              <td>Gaya Gravitasi</td>
-              <td id="comp-a-force">-</td>
-              <td id="comp-b-force">-</td>
-            </tr>
-            <tr>
-              <td>Hasil Orbit</td>
-              <td id="comp-a-res">-</td>
-              <td id="comp-b-res">-</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- KESIMPULAN EKSPERIMEN OTOMATIS & INTERAKTIF -->
-      <div class="section-box" style="flex:1; display:flex; flex-direction:column;">
-        <div class="section-title">
-          <span>6. Analisis & Kesimpulan</span>
-          <span style="color:#34d399;">Otomatis</span>
-        </div>
-        <div class="conclusion-box" id="dynamic-conclusion" style="flex:1; overflow-y:auto;">
-          Lakukan minimal satu percobaan orbit dan simpan pada <strong>Skenario A</strong> dan <strong>Skenario B</strong> untuk menghasilkan analisis perbandingan hukum gravitasi Newton & Kepler.
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- MODAL PANDUAN & EVALUASI -->
-  <div id="modal-overlay">
-    <div class="modal-card" id="modal-content">
-      <!-- Konten dinamis diisi oleh JS -->
-    </div>
+    </footer>
   </div>
 </div>
 
 <script>
-/**
- * LAB MAYA PROJEK IPAS - BUMI DAN ANTARIKSA
- * Topik: Proporsi Sistem Tata Surya & Mekanisme Gravitasi Orbit
- * Arsitektur: Single-File Offline Canvas Physics Engine (Velocity Verlet Integration)
- */
-
 (function() {
-  // --- KONSTANTA FISIKA TERSKALA UNTUK SIMULASI REAL-TIME ---
-  // Satuan: Jarak = AU, Massa = Massa Matahari (M_sun), Waktu = Hari Bumi
-  // Dalam satuan astronomi: G * M_sun = 4 * pi^2 AU^3 / tahun^2
-  // 1 tahun = 365.25 hari => G_sim = (4 * Math.PI^2) / (365.25^2)
-  const G_SIM = (4 * Math.PI * Math.PI) / (365.25 * 365.25);
-  const AU_TO_KM = 149597870.7;
-  const DAY_TO_SEC = 86400;
-  // Konversi kecepatan AU/hari ke km/s: (AU_TO_KM / DAY_TO_SEC) = 1731.4568 km/s
-  const AU_PER_DAY_TO_KMS = AU_TO_KM / DAY_TO_SEC;
-
-  // Data referensi benda langit (proporsi nyata)
-  const CELESTIAL_DATA = {
-    mercury: {
-      name: "Merkurius",
-      massEarth: 0.055,
-      radiusKm: 2439.7,
-      defaultDist: 0.45,
-      defaultVelKms: 47.4,
-      color: "#a8a29e",
-      visualRadius: 6
+  // =========================================================================
+  // 1. STATE & DATA PEMBELAJARAN (100% OFFLINE & TERSTRUKTUR)
+  // =========================================================================
+  const SUBMATERI_DATA = [
+    {
+      id: 0,
+      shortTitle: "1. Struktur Bumi",
+      title: "Struktur dan Lapisan Bumi",
+      summary: "Memahami komposisi lapisan internal Bumi serta dinamika lempeng tektonik."
     },
-    earth: {
-      name: "Bumi",
-      massEarth: 1.0,
-      radiusKm: 6371,
-      defaultDist: 1.0,
-      defaultVelKms: 29.8,
-      color: "#3b82f6",
-      visualRadius: 9
+    {
+      id: 1,
+      shortTitle: "2. Gravitasi & Orbit",
+      title: "Gravitasi dan Gerak Benda Langit",
+      summary: "Menjelaskan gaya gravitasi Newton, rotasi, revolusi, serta fenomena pasang surut dan gerhana."
     },
-    jupiter: {
-      name: "Jupiter",
-      massEarth: 317.8,
-      radiusKm: 69911,
-      defaultDist: 2.2, // Diskalakan agar muat di kanvas, proporsi ukuran tetap akurat
-      defaultVelKms: 20.1,
-      color: "#d97706",
-      visualRadius: 16
+    {
+      id: 2,
+      shortTitle: "3. Tata Surya",
+      title: "Sistem Tata Surya dan Antariksa",
+      summary: "Mengidentifikasi karakteristik planet kebumian, planet raksasa gas, dan benda langit kecil."
     },
-    comet: {
-      name: "Komet Halley",
-      massEarth: 0.00001,
-      radiusKm: 5.5,
-      defaultDist: 1.8,
-      defaultVelKms: 14.5, // Kecepatan rendah di aphelion -> orbit sangat lonjong (elips)
-      color: "#22d3ee",
-      visualRadius: 5
+    {
+      id: 3,
+      shortTitle: "4. Cuaca & Mitigasi",
+      title: "Cuaca, Iklim, dan Mitigasi Bencana Alam",
+      summary: "Menganalisis dinamika atmosfer, perubahan iklim, dan langkah mitigasi risiko bencana."
     }
-  };
+  ];
 
-  // --- STATE LABORATORIUM ---
+  // State Aplikasi
   const state = {
-    isRunning: false,
-    activeTool: "vector", // vector | ruler | gravity | scale
-    selectedBodyType: "earth",
-    sunMass: 1.0, // dalam Massa Matahari
-    simDays: 0,
-    dt: 0.5, // hari per langkah
-    pixelsPerAU: 145,
-    bodies: [],
-    activeBodyIndex: 0,
-    stars: [],
-    completedSteps: new Set([1]),
-    scenarioA: null,
-    scenarioB: null,
-    // Interaksi mouse/touch pada kanvas
-    draggingMode: null, // 'planet' | 'velocity' | 'ruler'
-    rulerStart: null,
-    rulerEnd: null
+    currentSlide: 'cover', // 'cover', 'menu', 'tp', 'materi', 'latihan', 'refleksi'
+    activeSubmateri: 0,
+    visitedTP: false,
+    submateriCompleted: [false, false, false, false],
+    // State Interaksi Submateri 1 (Klik Lapisan Bumi)
+    s1Explored: { kerak: false, mantel: false, intiLuar: false, intiDalam: false },
+    s1Selected: null,
+    // State Interaksi Submateri 2 (Urutkan Mekanisme Pasang Surut / Gerak)
+    s2Order: [2, 0, 3, 1], // indeks acak awal
+    s2Feedback: null,
+    // State Interaksi Submateri 3 (Menjodohkan Konsep Tata Surya)
+    s3SelectedLeft: null,
+    s3Matched: {}, // { leftId: rightId }
+    s3Feedback: null,
+    // State Interaksi Submateri 4 (Benar/Salah Mitigasi & Iklim)
+    s4Answers: [null, null, null],
+    s4Feedback: null,
+    // State Slide 5: Latihan Soal (3 Studi Kasus)
+    activeQuestion: 0,
+    quizAnswers: [null, null, null], // index pilihan user
+    // State Slide 6: Refleksi
+    selfEval: [null, null, null, null], // 'paham' | 'ulang' | null
+    reflectionNote: "",
+    reflectionSaved: false
   };
 
-  // --- ELEMEN DOM ---
-  const canvas = document.getElementById("sim-canvas");
-  const ctx = canvas.getContext("2d");
-
-  const sliderSunMass = document.getElementById("slider-sun-mass");
-  const sliderDist = document.getElementById("slider-distance");
-  const sliderVel = document.getElementById("slider-velocity");
-
-  const valSunMass = document.getElementById("val-sun-mass");
-  const valDist = document.getElementById("val-distance");
-  const valVel = document.getElementById("val-velocity");
-
-  const btnPlayPause = document.getElementById("btn-play-pause");
-  const btnStep = document.getElementById("btn-step");
-  const btnReset = document.getElementById("btn-reset");
-
-  // --- INISIALISASI LATAR BINTANG ---
-  function initStars() {
-    state.stars = [];
-    for (let i = 0; i < 120; i++) {
-      state.stars.push({
-        x: Math.random(),
-        y: Math.random(),
-        size: Math.random() * 1.8 + 0.4,
-        alpha: Math.random() * 0.7 + 0.2
-      });
-    }
-  }
-
-  // --- MANAJEMEN LANGKAH & PROGRES ---
-  function markStepDone(stepNum) {
-    state.completedSteps.add(stepNum);
-    const pills = document.querySelectorAll(".step-pill");
-    pills.forEach(pill => {
-      const s = parseInt(pill.dataset.step);
-      pill.classList.remove("active");
-      if (state.completedSteps.has(s)) {
-        pill.classList.add("done");
-      }
-      if (s === stepNum) {
-        pill.classList.add("active");
-      }
-    });
-    const pct = Math.min(100, Math.round((state.completedSteps.size / 5) * 100));
-    document.getElementById("progress-fill").style.width = pct + "%";
-    document.getElementById("progress-text").textContent = pct + "%";
-  }
-
-  // --- PEMBUATAN BENDA LANGIT ---
-  function createBody(type, customDist = null, customVelKms = null, angle = 0) {
-    const template = CELESTIAL_DATA[type];
-    const r = customDist !== null ? customDist : template.defaultDist;
-    const vKms = customVelKms !== null ? customVelKms : template.defaultVelKms;
-    const vSim = vKms / AU_PER_DAY_TO_KMS;
-
-    // Posisi pada sudut tertentu, kecepatan tegak lurus (tangensial)
-    const x = r * Math.cos(angle);
-    const y = r * Math.sin(angle);
-    const vx = -vSim * Math.sin(angle);
-    const vy = vSim * Math.cos(angle);
-
-    return {
-      id: Date.now() + Math.random(),
-      type: type,
-      name: template.name,
-      massEarth: template.massEarth,
-      radiusKm: template.radiusKm,
-      color: template.color,
-      visualRadius: template.visualRadius,
-      x: x,
-      y: y,
-      vx: vx,
-      vy: vy,
-      ax: 0,
-      ay: 0,
-      trail: [],
-      status: "STABIL", // STABIL | LEPAS | JATUH
-      minR: r,
-      maxR: r
-    };
-  }
-
-  function resetSimulation(loadPreset = false) {
-    state.isRunning = false;
-    btnPlayPause.innerHTML = "▶ Jalankan";
-    btnPlayPause.className = "btn btn-success";
-    state.simDays = 0;
-    document.getElementById("sim-days").textContent = "0";
-    state.bodies = [];
-
-    if (loadPreset) {
-      // Muat beberapa planet sekaligus untuk perbandingan proporsi tata surya
-      state.bodies.push(createBody("mercury", 0.45, 45.0, 0.4));
-      state.bodies.push(createBody("earth", 1.0, 29.8, 0));
-      state.bodies.push(createBody("jupiter", 2.1, 20.5, 2.1));
-      state.bodies.push(createBody("comet", 2.4, 11.5, -1.0));
-      state.activeBodyIndex = 1; // Fokus ke Bumi
-      logObservation("Mode Preset Tata Surya dimuat: Amati perbedaan periode revolusi planet dalam & luar!");
-    } else {
-      const dist = parseFloat(sliderDist.value);
-      const vel = parseFloat(sliderVel.value);
-      state.bodies.push(createBody(state.selectedBodyType, dist, vel, 0));
-      state.activeBodyIndex = 0;
-    }
-
-    computeAccelerations();
-    syncSlidersFromActiveBody();
-    updateTelemetry();
-    draw();
-  }
-
-  // --- FISIKA GRAVITASI (VELOCITY VERLET) ---
-  function computeAccelerations() {
-    const GM = G_SIM * state.sunMass;
-    for (let b of state.bodies) {
-      const rSq = b.x * b.x + b.y * b.y;
-      const r = Math.sqrt(rSq);
-      if (r < 0.08) {
-        b.ax = 0;
-        b.ay = 0;
-        continue;
-      }
-      const aMag = -GM / rSq;
-      b.ax = aMag * (b.x / r);
-      b.ay = aMag * (b.y / r);
-    }
-  }
-
-  function stepPhysics(dt) {
-    const GM = G_SIM * state.sunMass;
-
-    for (let b of state.bodies) {
-      if (b.status === "JATUH") continue;
-
-      // Simpan jejak lintasan
-      if (state.simDays % 1 === 0) {
-        b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 260) b.trail.shift();
-      }
-
-      // Velocity Verlet: Langkah 1 (posisi & setengah kecepatan)
-      const vxHalf = b.vx + 0.5 * b.ax * dt;
-      const vyHalf = b.vy + 0.5 * b.ay * dt;
-      b.x += vxHalf * dt;
-      b.y += vyHalf * dt;
-
-      // Hitung percepatan baru
-      const rSq = b.x * b.x + b.y * b.y;
-      const r = Math.sqrt(rSq);
-
-      // Cek tabrakan dengan Matahari
-      const sunHitRadius = 0.11 * Math.cbrt(state.sunMass);
-      if (r <= sunHitRadius) {
-        b.status = "JATUH";
-        b.vx = 0;
-        b.vy = 0;
-        logObservation(`⚠️ ${b.name} jatuh ke Matahari! Gaya gravitasi jauh melebihi gaya sentripetal (v terlalu kecil).`);
-        continue;
-      }
-
-      const aMag = -GM / rSq;
-      b.ax = aMag * (b.x / r);
-      b.ay = aMag * (b.y / r);
-
-      // Langkah 2 (kecepatan penuh)
-      b.vx = vxHalf + 0.5 * b.ax * dt;
-      b.vy = vyHalf + 0.5 * b.ay * dt;
-
-      // Lacak jarak perihelion & aphelion
-      if (r < b.minR) b.minR = r;
-      if (r > b.maxR) b.maxR = r;
-
-      // Cek energi mekanik spesifik untuk menentukan apakah orbit terikat atau lepas (hiperbolik)
-      const vSq = b.vx * b.vx + b.vy * b.vy;
-      const specificEnergy = 0.5 * vSq - GM / r;
-
-      if (specificEnergy >= 0) {
-        b.status = "LEPAS";
-      } else {
-        b.status = "STABIL";
-      }
-    }
-
-    state.simDays += dt;
-    updateTelemetry();
-  }
-
-  // --- SINKRONISASI DUA ARAH (SLIDER <-> SIMULASI) ---
-  function syncSlidersFromActiveBody() {
-    const b = state.bodies[state.activeBodyIndex];
-    if (!b) return;
-    const r = Math.sqrt(b.x * b.x + b.y * b.y);
-    const vSim = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
-    const vKms = vSim * AU_PER_DAY_TO_KMS;
-
-    sliderDist.value = Math.min(3.0, Math.max(0.4, r)).toFixed(2);
-    valDist.textContent = r.toFixed(2) + " AU";
-
-    sliderVel.value = Math.min(60, Math.max(5, vKms)).toFixed(1);
-    valVel.textContent = vKms.toFixed(1) + " km/s";
-  }
-
-  function applySlidersToActiveBody() {
-    const b = state.bodies[state.activeBodyIndex];
-    if (!b) return;
-
-    const targetR = parseFloat(sliderDist.value);
-    const targetVKms = parseFloat(sliderVel.value);
-    const targetVSim = targetVKms / AU_PER_DAY_TO_KMS;
-
-    const currentAngle = Math.atan2(b.y, b.x);
-    b.x = targetR * Math.cos(currentAngle);
-    b.y = targetR * Math.sin(currentAngle);
-
-    // Pertahankan arah gerak tangensial
-    b.vx = -targetVSim * Math.sin(currentAngle);
-    b.vy = targetVSim * Math.cos(currentAngle);
-    b.trail = [];
-    b.minR = targetR;
-    b.maxR = targetR;
-    b.status = "STABIL";
-
-    computeAccelerations();
-    updateTelemetry();
-    draw();
-  }
-
-  // --- TELEMETRI & PENGAMATAN REAL-TIME ---
-  function updateTelemetry() {
-    document.getElementById("sim-days").textContent = Math.floor(state.simDays);
-    const b = state.bodies[state.activeBodyIndex];
-    if (!b) return;
-
-    const r = Math.sqrt(b.x * b.x + b.y * b.y);
-    const vSim = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
-    const vKms = vSim * AU_PER_DAY_TO_KMS;
-
-    // Hitung gaya gravitasi nyata dalam Newton: F = G * M_sun * M_planet / r^2
-    // G = 6.674e-11, M_sun = 1.989e30 kg, M_earth = 5.972e24 kg
-    const G_SI = 6.674e-11;
-    const M_SUN_KG = 1.989e30 * state.sunMass;
-    const M_BODY_KG = 5.972e24 * b.massEarth;
-    const R_M = r * AU_TO_KM * 1000;
-    const forceN = (G_SI * M_SUN_KG * M_BODY_KG) / (R_M * R_M);
-
-    document.getElementById("obs-force").textContent = formatScientific(forceN) + " N";
-    document.getElementById("obs-speed").textContent = vKms.toFixed(1) + " km/s";
-    document.getElementById("obs-dist").textContent = r.toFixed(2) + " AU";
-
-    // Hitung eksentrisitas perkiraan dari minR dan maxR
-    const ecc = (b.maxR - b.minR) / (b.maxR + b.minR || 1);
-    let shapeText = "Lingkaran (e ≈ 0)";
-    if (b.status === "LEPAS") shapeText = "Hiperbola (Lepas)";
-    else if (b.status === "JATUH") shapeText = "Tumbukan Pusat";
-    else if (ecc > 0.15) shapeText = `Elips Lonjong (e=${ecc.toFixed(2)})`;
-    else if (ecc > 0.03) shapeText = `Elips (e=${ecc.toFixed(2)})`;
-
-    document.getElementById("obs-shape").textContent = shapeText;
-
-    const badge = document.getElementById("orbit-status-badge");
-    if (b.status === "STABIL") {
-      badge.textContent = "ORBIT TERIKAT";
-      badge.className = "status-badge st-stable";
-    } else if (b.status === "LEPAS") {
-      badge.textContent = "LEPAS GRAVITASI";
-      badge.className = "status-badge st-escape";
-    } else {
-      badge.textContent = "JATUH KE PUSAT";
-      badge.className = "status-badge st-crash";
-    }
-  }
-
-  function formatScientific(num) {
-    if (!isFinite(num) || num === 0) return "0";
-    const exp = Math.floor(Math.log10(Math.abs(num)));
-    const mantissa = (num / Math.pow(10, exp)).toFixed(2);
-    const superscripts = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-    const expStr = exp.toString().split("").map(c => superscripts[c] || c).join("");
-    return `${mantissa} × 10${expStr}`;
-  }
-
-  function logObservation(msg) {
-    const box = document.getElementById("observation-log");
-    box.innerHTML = msg;
-  }
-
-  // --- RENDERING CANVAS 2D ---
+  // =========================================================================
+  // 2. AUTO-SCALING PROPORTIONAL 16:9 (1280 x 720)
+  // =========================================================================
   function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = rect.width;
-    canvas.height = rect.height;
-    // Skala otomatis agar 3.2 AU muat di tinggi kanvas
-    state.pixelsPerAU = Math.min(canvas.width, canvas.height) / 5.4;
-    draw();
+    const canvas = document.getElementById('app-canvas');
+    const targetW = 1280;
+    const targetH = 720;
+    const winW = window.innerWidth;
+    const winH = window.innerHeight;
+    const scale = Math.min(winW / targetW, winH / targetH) * 0.98;
+    canvas.style.transform = `scale(${scale})`;
   }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
 
-  function draw() {
-    const w = canvas.width;
-    const h = canvas.height;
-    const cx = w / 2;
-    const cy = h / 2;
-    const scale = state.pixelsPerAU;
-
-    ctx.clearRect(0, 0, w, h);
-
-    // 1. Latar Belakang Bintang
-    for (let s of state.stars) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
-      ctx.beginPath();
-      ctx.arc(s.x * w, s.y * h, s.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 2. Grid Jarak Proporsional (Lingkaran 1 AU, 2 AU, 3 AU)
-    ctx.strokeStyle = "rgba(51, 65, 85, 0.45)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    for (let au = 1; au <= 3; au++) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, au * scale, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
-      ctx.font = "10px system-ui";
-      ctx.fillText(au + " AU", cx + au * scale + 4, cy - 4);
-    }
-    ctx.setLineDash([]);
-
-    // 3. Alat Medan Gravitasi (Jika aktif)
-    if (state.activeTool === "gravity") {
-      drawGravityField(cx, cy, w, h, scale);
-    }
-
-    // 4. Matahari di Pusat
-    const sunVisualR = (state.activeTool === "scale" ? 28 : 18) * Math.cbrt(state.sunMass);
-    const sunGrad = ctx.createRadialGradient(cx, cy, sunVisualR * 0.2, cx, cy, sunVisualR * 2.4);
-    sunGrad.addColorStop(0, "#fffbeb");
-    sunGrad.addColorStop(0.3, "#fbbf24");
-    sunGrad.addColorStop(0.7, "rgba(245, 158, 11, 0.35)");
-    sunGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
-
-    ctx.fillStyle = sunGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, sunVisualR * 2.4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#f59e0b";
-    ctx.beginPath();
-    ctx.arc(cx, cy, sunVisualR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 5. Render Setiap Benda Langit
-    state.bodies.forEach((b, idx) => {
-      const px = cx + b.x * scale;
-      const py = cy + b.y * scale;
-      const isSelected = idx === state.activeBodyIndex;
-
-      // Jejak Orbit
-      if (b.trail.length > 1) {
-        ctx.beginPath();
-        for (let i = 0; i < b.trail.length; i++) {
-          const tx = cx + b.trail[i].x * scale;
-          const ty = cy + b.trail[i].y * scale;
-          if (i === 0) ctx.moveTo(tx, ty);
-          else ctx.lineTo(tx, ty);
-        }
-        ctx.strokeStyle = b.color;
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = isSelected ? 2.2 : 1.3;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-
-      // Ukuran benda (Mode Skala Proporsi memperbesar kontras Jupiter vs Bumi vs Merkurius)
-      let rDraw = b.visualRadius;
-      if (state.activeTool === "scale") {
-        // Skala logaritmik-proporsional terhadap radius nyata (km)
-        rDraw = Math.max(3, (b.radiusKm / 6371) * 6.5);
-      }
-
-      // Lingkaran seleksi benda aktif
-      if (isSelected) {
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(px, py, rDraw + 6, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Gambar Planet / Komet
-      ctx.fillStyle = b.color;
-      ctx.beginPath();
-      ctx.arc(px, py, rDraw, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Label Nama
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 11px system-ui";
-      ctx.fillText(b.name, px + rDraw + 6, py + 4);
-
-      // 6. Alat Vektor Gaya & Kecepatan (Jika aktif atau saat jeda)
-      if (state.activeTool === "vector" || !state.isRunning) {
-        drawVectors(b, px, py, cx, cy, isSelected);
-      }
+  // =========================================================================
+  // 3. KALKULASI PROGRES PEMBELAJARAN
+  // =========================================================================
+  function calculateProgress() {
+    let points = 0;
+    const totalPoints = 9; // 1 TP + 4 Submateri + 3 Soal + 1 Refleksi
+    if (state.visitedTP) points += 1;
+    state.submateriCompleted.forEach(done => { if (done) points += 1; });
+    state.quizAnswers.forEach((ans, idx) => {
+      if (ans === QUIZ_QUESTIONS[idx].correct) points += 1;
     });
-
-    // 7. Alat Penggaris AU (Jika aktif)
-    if (state.activeTool === "ruler") {
-      drawRulerTool(cx, cy, scale);
-    }
+    if (state.selfEval.every(v => v !== null)) points += 1;
+    return Math.round((points / totalPoints) * 100);
   }
 
-  function drawVectors(b, px, py, cx, cy, isSelected) {
-    if (b.status === "JATUH") return;
+  function updateChrome() {
+    const header = document.getElementById('app-header');
+    const footer = document.getElementById('app-footer');
+    const titleEl = document.getElementById('header-title');
+    const guideEl = document.getElementById('footer-guide');
+    const progText = document.getElementById('progress-text');
+    const progBar = document.getElementById('progress-bar');
 
-    // Vektor Kecepatan Tangensial (Hijau / Cyan)
-    const vScale = 2200; // Faktor skala visual vektor kecepatan
-    const vxEnd = px + b.vx * vScale;
-    const vyEnd = py + b.vy * vScale;
-    drawArrow(px, py, vxEnd, vyEnd, "#10b981", isSelected ? "v (Kecepatan)" : "");
-
-    // Pegangan interaktif ujung vektor kecepatan untuk benda aktif
-    if (isSelected && !state.isRunning) {
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath();
-      ctx.arc(vxEnd, vyEnd, 5, 0, Math.PI * 2);
-      ctx.fill();
+    if (state.currentSlide === 'cover') {
+      header.style.display = 'none';
+      footer.style.display = 'none';
+      return;
     }
 
-    // Vektor Gaya Gravitasi menuju Matahari (Merah / Oranye)
-    const dx = cx - px;
-    const dy = cy - py;
-    const distPx = Math.sqrt(dx * dx + dy * dy);
-    if (distPx > 10) {
-      const fLen = Math.min(distPx * 0.65, (65 * state.sunMass) / Math.pow(distPx / state.pixelsPerAU, 1.3));
-      const fxEnd = px + (dx / distPx) * Math.max(22, fLen);
-      const fyEnd = py + (dy / distPx) * Math.max(22, fLen);
-      drawArrow(px, py, fxEnd, fyEnd, "#f43f5e", isSelected ? "Fg (Gravitasi)" : "");
-    }
-  }
+    header.style.display = 'flex';
+    footer.style.display = 'flex';
 
-  function drawArrow(x1, y1, x2, y2, color, label) {
-    const headlen = 7;
-    const angle = Math.atan2(y2 - y1, x2 - x1);
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 2;
+    const pct = calculateProgress();
+    progText.textContent = `Progres Belajar: ${pct}%`;
+    progBar.style.width = `${pct}%`;
 
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
-    ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
-    ctx.closePath();
-    ctx.fill();
-
-    if (label) {
-      ctx.font = "bold 10px system-ui";
-      ctx.fillText(label, x2 + 6, y2);
-    }
-  }
-
-  function drawGravityField(cx, cy, w, h, scale) {
-    const step = 48;
-    for (let x = step / 2; x < w; x += step) {
-      for (let y = step / 2; y < h; y += step) {
-        const dx = cx - x;
-        const dy = cy - y;
-        const d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 30) continue;
-        const rAU = d / scale;
-        const strength = Math.min(18, (14 * state.sunMass) / (rAU * rAU));
-        const alpha = Math.min(0.65, 0.15 + strength / 25);
-        ctx.strokeStyle = `rgba(6, 182, 212, ${alpha})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + (dx / d) * strength, y + (dy / d) * strength);
-        ctx.stroke();
+    const metaMap = {
+      menu: {
+        title: "Menu Utama Pembelajaran",
+        guide: "Panduan: Ketuk salah satu kartu modul untuk mempelajari materi secara bertahap."
+      },
+      tp: {
+        title: "Tujuan Pembelajaran & Peta Konsep",
+        guide: "Panduan: Pahami capaian belajar sebelum masuk ke pendalaman materi."
+      },
+      materi: {
+        title: `Materi Lengkap • ${SUBMATERI_DATA[state.activeSubmateri].title}`,
+        guide: "Panduan: Pelajari konsep di panel kiri, lalu selesaikan aktivitas interaktif di panel kanan."
+      },
+      latihan: {
+        title: "Latihan Soal Studi Kasus & Aplikasi Konsep",
+        guide: "Panduan: Analisis kasus nyata yang berkaitan dengan keselamatan dan bidang keahlian."
+      },
+      refleksi: {
+        title: "Refleksi Pemahaman & Tindak Lanjut",
+        guide: "Panduan: Evaluasi pemahamanmu pada setiap submateri untuk melihat rekomendasi belajar."
       }
-    }
-  }
-
-  function drawRulerTool(cx, cy, scale) {
-    const b = state.bodies[state.activeBodyIndex];
-    const start = state.rulerStart || { x: cx, y: cy };
-    const end = state.rulerEnd || (b ? { x: cx + b.x * scale, y: cy + b.y * scale } : { x: cx + scale, y: cy });
-
-    ctx.strokeStyle = "#fbbf24";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 3]);
-    ctx.beginPath();
-    ctx.moveTo(start.x, start.y);
-    ctx.lineTo(end.x, end.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    const distPx = Math.hypot(end.x - start.x, end.y - start.y);
-    const distAU = distPx / scale;
-    const distJutaKm = distAU * 149.6;
-
-    const midX = (start.x + end.x) / 2;
-    const midY = (start.y + end.y) / 2;
-    ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-    ctx.fillRect(midX - 55, midY - 22, 115, 20);
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 11px system-ui";
-    ctx.fillText(`${distAU.toFixed(2)} AU (${distJutaKm.toFixed(0)} jt km)`, midX - 50, midY - 8);
-  }
-
-  // --- LOOP ANIMASI UTAMA ---
-  function animationLoop() {
-    if (state.isRunning) {
-      stepPhysics(state.dt);
-      draw();
-    }
-    requestAnimationFrame(animationLoop);
-  }
-
-  // --- EVENT HANDLER INTERAKTIF ---
-
-  // 1. Pemilihan Alat Lab
-  document.querySelectorAll("[data-tool]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-tool]").forEach(b => b.classList.remove("active-tool"));
-      btn.classList.add("active-tool");
-      state.activeTool = btn.dataset.tool;
-
-      const labels = {
-        vector: "Vektor Gaya & v",
-        ruler: "Penggaris Jarak AU",
-        gravity: "Medan Gravitasi",
-        scale: "Proporsi Ukuran"
-      };
-      document.getElementById("active-tool-label").textContent = labels[state.activeTool];
-      markStepDone(1);
-
-      if (state.activeTool === "scale") {
-        logObservation("📏 <strong>Mode Proporsi Ukuran:</strong> Perhatikan perbandingan diameter Jupiter (~11× Bumi) dan Merkurius (~0.38× Bumi)!");
-      } else if (state.activeTool === "gravity") {
-        logObservation("🌐 <strong>Mode Medan Gravitasi:</strong> Panah cyan menunjukkan arah & kuat medan gravitasi (berbanding terbalik dengan kuadrat jarak 1/r²).");
-      } else if (state.activeTool === "ruler") {
-        logObservation("📐 <strong>Mode Penggaris AU:</strong> Seret di mana saja pada kanvas untuk mengukur jarak dalam Satuan Astronomi (1 AU = 149,6 juta km).");
-      }
-      draw();
-    });
-  });
-
-  // 2. Pemilihan Bahan Benda Langit & Drag-and-Drop
-  document.querySelectorAll(".body-item").forEach(item => {
-    item.addEventListener("click", () => {
-      document.querySelectorAll(".body-item").forEach(i => i.classList.remove("selected"));
-      item.classList.add("selected");
-      state.selectedBodyType = item.dataset.type;
-      const data = CELESTIAL_DATA[state.selectedBodyType];
-      sliderDist.value = data.defaultDist;
-      valDist.textContent = data.defaultDist.toFixed(2) + " AU";
-      sliderVel.value = data.defaultVelKms;
-      valVel.textContent = data.defaultVelKms.toFixed(1) + " km/s";
-      markStepDone(2);
-    });
-
-    item.addEventListener("dragstart", (e) => {
-      e.dataTransfer.setData("bodyType", item.dataset.type);
-    });
-  });
-
-  const workspaceDrop = document.getElementById("workspace-drop");
-  workspaceDrop.addEventListener("dragover", e => e.preventDefault());
-  workspaceDrop.addEventListener("drop", e => {
-    e.preventDefault();
-    const type = e.dataTransfer.getData("bodyType");
-    if (!type) return;
-    const rect = canvas.getBoundingClientRect();
-    const dropX = e.clientX - rect.left - canvas.width / 2;
-    const dropY = e.clientY - rect.top - canvas.height / 2;
-    const rAU = Math.max(0.3, Math.hypot(dropX, dropY) / state.pixelsPerAU);
-    const angle = Math.atan2(dropY, dropX);
-
-    // Hitung kecepatan orbit lingkaran ideal di jarak tersebut: v = sqrt(GM/r)
-    const vIdealSim = Math.sqrt((G_SIM * state.sunMass) / rAU);
-    const vIdealKms = vIdealSim * AU_PER_DAY_TO_KMS;
-
-    const newBody = createBody(type, rAU, vIdealKms, angle);
-    state.bodies.push(newBody);
-    state.activeBodyIndex = state.bodies.length - 1;
-    computeAccelerations();
-    syncSlidersFromActiveBody();
-    updateTelemetry();
-    markStepDone(2);
-    logObservation(`🪐 <strong>${newBody.name}</strong> ditempatkan pada jarak <strong>${rAU.toFixed(2)} AU</strong> dengan kecepatan orbit awal <strong>${vIdealKms.toFixed(1)} km/s</strong>.`);
-    draw();
-  });
-
-  document.getElementById("btn-add-body").addEventListener("click", () => {
-    const dist = parseFloat(sliderDist.value);
-    const vel = parseFloat(sliderVel.value);
-    const angle = (state.bodies.length * 1.1) % (Math.PI * 2);
-    const newBody = createBody(state.selectedBodyType, dist, vel, angle);
-    state.bodies.push(newBody);
-    state.activeBodyIndex = state.bodies.length - 1;
-    computeAccelerations();
-    syncSlidersFromActiveBody();
-    updateTelemetry();
-    markStepDone(2);
-    logObservation(`🚀 Meluncurkan <strong>${newBody.name}</strong> ke ruang simulasi!`);
-    draw();
-  });
-
-  document.getElementById("btn-preset-solar").addEventListener("click", () => {
-    markStepDone(2);
-    resetSimulation(true);
-  });
-
-  // 3. Kontrol Slider Variabel (Dua Arah)
-  sliderSunMass.addEventListener("input", () => {
-    state.sunMass = parseFloat(sliderSunMass.value);
-    valSunMass.textContent = state.sunMass.toFixed(2) + " M☉";
-    computeAccelerations();
-    updateTelemetry();
-    markStepDone(3);
-    draw();
-  });
-
-  sliderDist.addEventListener("input", () => {
-    valDist.textContent = parseFloat(sliderDist.value).toFixed(2) + " AU";
-    applySlidersToActiveBody();
-    markStepDone(3);
-  });
-
-  sliderVel.addEventListener("input", () => {
-    valVel.textContent = parseFloat(sliderVel.value).toFixed(1) + " km/s";
-    applySlidersToActiveBody();
-    markStepDone(3);
-  });
-
-  // 4. Tombol Kontrol Simulasi
-  btnPlayPause.addEventListener("click", () => {
-    state.isRunning = !state.isRunning;
-    if (state.isRunning) {
-      btnPlayPause.innerHTML = "⏸ Jeda";
-      btnPlayPause.className = "btn btn-amber";
-      markStepDone(4);
-      logObservation("▶️ Simulasi berjalan. Amati keseimbangan antara gaya tarik gravitasi (merah) dan gerak inersia tangensial (hijau).");
-    } else {
-      btnPlayPause.innerHTML = "▶ Jalankan";
-      btnPlayPause.className = "btn btn-success";
-      draw();
-    }
-  });
-
-  btnStep.addEventListener("click", () => {
-    state.isRunning = false;
-    btnPlayPause.innerHTML = "▶ Jalankan";
-    btnPlayPause.className = "btn btn-success";
-    stepPhysics(5); // Maju 5 hari bumi
-    markStepDone(4);
-    draw();
-  });
-
-  btnReset.addEventListener("click", () => {
-    resetSimulation(false);
-    logObservation("↺ Simulasi direset ke kondisi awal.");
-  });
-
-  // 5. Interaksi Langsung pada Canvas (Mouse & Touch)
-  function getCanvasCoords(e) {
-    const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return {
-      x: clientX - rect.left,
-      y: clientY - rect.top
     };
+
+    titleEl.textContent = metaMap[state.currentSlide].title;
+    guideEl.innerHTML = `<span>💡 ${metaMap[state.currentSlide].guide}</span>`;
   }
 
-  function handlePointerDown(e) {
-    const pos = getCanvasCoords(e);
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const scale = state.pixelsPerAU;
-
-    if (state.activeTool === "ruler") {
-      state.draggingMode = "ruler";
-      state.rulerStart = pos;
-      state.rulerEnd = pos;
-      draw();
-      return;
+  // =========================================================================
+  // 4. NAVIGASI LINIER & BERTAHAP
+  // =========================================================================
+  function navigateTo(slide, subIdx = null) {
+    state.currentSlide = slide;
+    if (subIdx !== null) {
+      state.activeSubmateri = subIdx;
     }
-
-    // Cek apakah menyentuh ujung vektor kecepatan benda aktif
-    const activeB = state.bodies[state.activeBodyIndex];
-    if (activeB && !state.isRunning) {
-      const px = cx + activeB.x * scale;
-      const py = cy + activeB.y * scale;
-      const vxEnd = px + activeB.vx * 2200;
-      const vyEnd = py + activeB.vy * 2200;
-      if (Math.hypot(pos.x - vxEnd, pos.y - vyEnd) < 18) {
-        state.draggingMode = "velocity";
-        return;
-      }
+    if (slide === 'tp') {
+      state.visitedTP = true;
     }
-
-    // Cek apakah menyentuh salah satu planet untuk dipilih/digeser
-    for (let i = state.bodies.length - 1; i >= 0; i--) {
-      const b = state.bodies[i];
-      const px = cx + b.x * scale;
-      const py = cy + b.y * scale;
-      if (Math.hypot(pos.x - px, pos.y - py) < 22) {
-        state.activeBodyIndex = i;
-        state.draggingMode = "planet";
-        syncSlidersFromActiveBody();
-        updateTelemetry();
-        draw();
-        return;
-      }
-    }
+    render();
   }
 
-  function handlePointerMove(e) {
-    if (!state.draggingMode) return;
-    e.preventDefault();
-    const pos = getCanvasCoords(e);
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const scale = state.pixelsPerAU;
+  document.getElementById('btn-home').addEventListener('click', () => navigateTo('menu'));
 
-    if (state.draggingMode === "ruler") {
-      state.rulerEnd = pos;
-      draw();
-      return;
-    }
-
-    const b = state.bodies[state.activeBodyIndex];
-    if (!b) return;
-
-    if (state.draggingMode === "planet") {
-      const newX = (pos.x - cx) / scale;
-      const newY = (pos.y - cy) / scale;
-      const r = Math.max(0.25, Math.hypot(newX, newY));
-      const angle = Math.atan2(newY, newX);
-      const currentSpeed = Math.hypot(b.vx, b.vy);
-
-      b.x = r * Math.cos(angle);
-      b.y = r * Math.sin(angle);
-      b.vx = -currentSpeed * Math.sin(angle);
-      b.vy = currentSpeed * Math.cos(angle);
-      b.trail = [];
-      b.minR = r;
-      b.maxR = r;
-      b.status = "STABIL";
-
-      computeAccelerations();
-      syncSlidersFromActiveBody();
-      updateTelemetry();
-      markStepDone(3);
-      draw();
-    } else if (state.draggingMode === "velocity") {
-      const px = cx + b.x * scale;
-      const py = cy + b.y * scale;
-      b.vx = (pos.x - px) / 2200;
-      b.vy = (pos.y - py) / 2200;
-      b.trail = [];
-      b.minR = Math.hypot(b.x, b.y);
-      b.maxR = b.minR;
-      b.status = "STABIL";
-
-      syncSlidersFromActiveBody();
-      updateTelemetry();
-      markStepDone(3);
-      draw();
-    }
-  }
-
-  function handlePointerUp() {
-    state.draggingMode = null;
-  }
-
-  canvas.addEventListener("mousedown", handlePointerDown);
-  canvas.addEventListener("mousemove", handlePointerMove);
-  window.addEventListener("mouseup", handlePointerUp);
-
-  canvas.addEventListener("touchstart", handlePointerDown, { passive: false });
-  canvas.addEventListener("touchmove", handlePointerMove, { passive: false });
-  window.addEventListener("touchend", handlePointerUp);
-
-  // 6. Perbandingan Skenario A vs B & Analisis Kesimpulan Otomatis
-  function captureScenarioData() {
-    const b = state.bodies[state.activeBodyIndex];
-    if (!b) return null;
-    const r = Math.sqrt(b.x * b.x + b.y * b.y);
-    const vKms = Math.sqrt(b.vx * b.vx + b.vy * b.vy) * AU_PER_DAY_TO_KMS;
-    const forceText = document.getElementById("obs-force").textContent;
-    return {
-      name: b.name,
-      sunMass: state.sunMass,
-      r: r,
-      vKms: vKms,
-      forceText: forceText,
-      status: b.status,
-      shape: document.getElementById("obs-shape").textContent
-    };
-  }
-
-  document.getElementById("btn-record-a").addEventListener("click", () => {
-    state.scenarioA = captureScenarioData();
-    if (!state.scenarioA) return;
-    document.getElementById("comp-a-body").textContent = `${state.scenarioA.name} (${state.scenarioA.sunMass} M☉)`;
-    document.getElementById("comp-a-var").textContent = `${state.scenarioA.r.toFixed(2)} AU / ${state.scenarioA.vKms.toFixed(1)} km/s`;
-    document.getElementById("comp-a-force").textContent = state.scenarioA.forceText;
-    document.getElementById("comp-a-res").textContent = state.scenarioA.status;
-    markStepDone(5);
-    generateAutomaticConclusion();
-  });
-
-  document.getElementById("btn-record-b").addEventListener("click", () => {
-    state.scenarioB = captureScenarioData();
-    if (!state.scenarioB) return;
-    document.getElementById("comp-b-body").textContent = `${state.scenarioB.name} (${state.scenarioB.sunMass} M☉)`;
-    document.getElementById("comp-b-var").textContent = `${state.scenarioB.r.toFixed(2)} AU / ${state.scenarioB.vKms.toFixed(1)} km/s`;
-    document.getElementById("comp-b-force").textContent = state.scenarioB.forceText;
-    document.getElementById("comp-b-res").textContent = state.scenarioB.status;
-    markStepDone(5);
-    generateAutomaticConclusion();
-  });
-
-  document.getElementById("btn-clear-comp").addEventListener("click", () => {
-    state.scenarioA = null;
-    state.scenarioB = null;
-    ["a", "b"].forEach(s => {
-      document.getElementById(`comp-${s}-body`).textContent = "-";
-      document.getElementById(`comp-${s}-var`).textContent = "-";
-      document.getElementById(`comp-${s}-force`).textContent = "-";
-      document.getElementById(`comp-${s}-res`).textContent = "-";
-    });
-    document.getElementById("dynamic-conclusion").innerHTML = "Data perbandingan dihapus. Simpan kembali Skenario A dan B untuk melihat analisis otomatis.";
-  });
-
-  function generateAutomaticConclusion() {
-    const box = document.getElementById("dynamic-conclusion");
-    if (state.scenarioA && !state.scenarioB) {
-      box.innerHTML = `<strong>Skenario A terekam:</strong> ${state.scenarioA.name} pada jarak ${state.scenarioA.r.toFixed(2)} AU menghasilkan status <em>${state.scenarioA.status}</em>. Sekarang ubah variabel (jarak, kecepatan, atau massa Matahari) dan simpan sebagai <strong>Skenario B</strong>!`;
-      return;
-    }
-    if (state.scenarioA && state.scenarioB) {
-      const a = state.scenarioA;
-      const b = state.scenarioB;
-      let insight = `<strong>Hasil Analisis Perbandingan (A vs B):</strong><br>`;
-
-      if (Math.abs(a.r - b.r) > 0.15) {
-        const closer = a.r < b.r ? a : b;
-        const farther = a.r < b.r ? b : a;
-        insight += `• <strong>Hukum Kuadrat Terbalik Gravitasi:</strong> Pada jarak lebih dekat (${closer.r.toFixed(2)} AU), gaya gravitasi jauh lebih besar dibanding pada ${farther.r.toFixed(2)} AU, sehingga diperlukan kecepatan orbit lebih tinggi agar planet tidak jatuh ke Matahari.<br>`;
-      }
-      if (Math.abs(a.sunMass - b.sunMass) > 0.15) {
-        insight += `• <strong>Pengaruh Massa Pusat:</strong> Peningkatan massa bintang pusat memperbesar tarikan gravitasi secara langsung (F ∝ M).<br>`;
-      }
-      if (a.status !== b.status) {
-        insight += `• <strong>Kestabilan Orbit:</strong> Skenario A menghasilkan kondisi <em>${a.status}</em> sedangkan Skenario B <em>${b.status}</em>. Orbit stabil hanya tercapai jika kecepatan tangensial seimbang dengan tarikan gravitasi pusat.`;
+  document.getElementById('btn-prev').addEventListener('click', () => {
+    if (state.currentSlide === 'menu') navigateTo('cover');
+    else if (state.currentSlide === 'tp') navigateTo('menu');
+    else if (state.currentSlide === 'materi') {
+      if (state.activeSubmateri > 0) {
+        state.activeSubmateri -= 1;
+        render();
       } else {
-        insight += `• <strong>Kesimpulan:</strong> Kedua skenario menunjukkan bentuk lintasan ${a.shape} dan ${b.shape}, membuktikan Hukum I & II Kepler.`;
+        navigateTo('tp');
       }
-      box.innerHTML = insight;
+    } else if (state.currentSlide === 'latihan') {
+      if (state.activeQuestion > 0) {
+        state.activeQuestion -= 1;
+        render();
+      } else {
+        navigateTo('materi', 3);
+      }
+    } else if (state.currentSlide === 'refleksi') {
+      navigateTo('latihan');
     }
-  }
-
-  // 7. Modal Panduan & Evaluasi Kesimpulan Akhir
-  const modalOverlay = document.getElementById("modal-overlay");
-  const modalContent = document.getElementById("modal-content");
-
-  document.getElementById("btn-guide").addEventListener("click", () => {
-    modalContent.innerHTML = `
-      <h2>📘 Panduan Praktikum Lab Maya: Bumi & Antariksa</h2>
-      <p><strong>Tujuan Pembelajaran:</strong> Memahami proporsi ukuran/jarak sistem tata surya serta mekanisme gaya gravitasi yang menjaga planet tetap pada orbitnya.</p>
-      <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">
-        <li><strong>Langkah 1 (Pilih Alat):</strong> Gunakan <em>Vektor Gaya</em> untuk melihat arah gaya tarik Matahari (merah) & kecepatan orbit (hijau), <em>Penggaris AU</em> untuk mengukur jarak, atau <em>Proporsi Ukuran</em> untuk membandingkan ukuran planet.</li>
-        <li><strong>Langkah 2 (Pilih Bahan):</strong> Pilih Merkurius, Bumi, Jupiter, atau Komet, lalu tarik ke kanvas atau klik <em>Preset Surya</em>.</li>
-        <li><strong>Langkah 3 (Atur Variabel):</strong> Geser slider <em>Massa Bintang</em>, <em>Jarak Awal</em>, atau <em>Kecepatan Tangensial</em> (atau tarik langsung panah hijau pada planet).</li>
-        <li><strong>Langkah 4 & 5 (Uji & Bandingkan):</strong> Jalankan simulasi, lalu simpan dua kondisi berbeda pada <strong>Skenario A</strong> dan <strong>Skenario B</strong> untuk membandingkan hasilnya.</li>
-      </ul>
-      <div style="display:flex; justify-content:flex-end; margin-top:8px;">
-        <button class="btn btn-primary" id="close-modal">Mengerti & Mulai Praktikum</button>
-      </div>
-    `;
-    modalOverlay.style.display = "flex";
-    document.getElementById("close-modal").onclick = () => modalOverlay.style.display = "none";
   });
 
-  document.getElementById("btn-eval").addEventListener("click", () => {
-    modalContent.innerHTML = `
-      <h2>🎓 Sintesis & Kesimpulan Eksperimen</h2>
-      <p>Berdasarkan percobaan yang telah Anda lakukan di Lab Maya, jawablah pertanyaan konseptual berikut untuk memvalidasi kesimpulan praktikum:</p>
-      <div style="background:#0f172a; padding:12px; border-radius:8px; border:1px solid #334155;">
-        <p style="font-weight:700; color:#fbbf24; margin-bottom:8px;">Mengapa planet seperti Bumi tidak jatuh menabrak Matahari meskipun terus ditarik oleh gaya gravitasi Matahari yang sangat besar?</p>
-        <div style="display:flex; flex-direction:column; gap:6px;" id="quiz-list">
-          <button class="quiz-option" data-correct="false">A. Karena di ruang angkasa hampa udara sehingga gravitasi tidak bekerja pada benda yang bergerak.</button>
-          <button class="quiz-option" data-correct="true">B. Karena planet memiliki kecepatan tangensial (gerak menyamping) yang seimbang dengan tarikan gravitasi Matahari sehingga terus "jatuh melingkar" mengikuti kelengkungan orbit.</button>
-          <button class="quiz-option" data-correct="false">C. Karena rotasi planet pada porosnya menghasilkan gaya tolak magnetik yang melawan gravitasi Matahari.</button>
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (state.currentSlide === 'menu') navigateTo('tp');
+    else if (state.currentSlide === 'tp') navigateTo('materi', 0);
+    else if (state.currentSlide === 'materi') {
+      if (state.activeSubmateri < 3) {
+        state.activeSubmateri += 1;
+        render();
+      } else {
+        navigateTo('latihan');
+      }
+    } else if (state.currentSlide === 'latihan') {
+      if (state.activeQuestion < QUIZ_QUESTIONS.length - 1) {
+        state.activeQuestion += 1;
+        render();
+      } else {
+        navigateTo('refleksi');
+      }
+    } else if (state.currentSlide === 'refleksi') {
+      navigateTo('menu');
+    }
+  });
+
+  // =========================================================================
+  // 5. DATA INTERAKSI & SOAL STUDI KASUS
+  // =========================================================================
+  const LAYER_INFO = {
+    kerak: {
+      name: "Kerak Bumi (Crust)",
+      depth: "0 – 70 km",
+      temp: "0°C – 870°C",
+      desc: "Lapisan terluar tempat makhluk hidup tinggal. Terbagi menjadi kerak benua (granit, tebal) dan kerak samudra (basal, padat). Terpecah menjadi lempeng tektonik yang bergerak perlahan.",
+      mitigasi: "Relevansi Keahlian: Perencanaan konstruksi bangunan tahan gempa dan pemetaan zona patahan aktif."
+    },
+    mantel: {
+      name: "Mantel Bumi (Mantle)",
+      depth: "70 – 2.890 km",
+      temp: "1.000°C – 3.700°C",
+      desc: "Lapisan terbesar (±84% volume Bumi) tersusun dari batuan silikat kaya besi dan magnesium. Arus konveksi panas di mantel atas (astenosfer) menggerakkan lempeng kerak di atasnya.",
+      mitigasi: "Relevansi Keahlian: Sumber energi panas bumi (geotermal) dan pemahaman aktivitas vulkanisme."
+    },
+    intiLuar: {
+      name: "Inti Luar (Outer Core)",
+      depth: "2.890 – 5.150 km",
+      temp: "4.000°C – 5.000°C",
+      desc: "Berwujud cair dan tersusun dari logam besi (Fe) serta nikel (Ni). Pergerakan fluida logam penghantar listrik ini membangkitkan medan magnet Bumi (Geodinamo).",
+      mitigasi: "Relevansi Keahlian: Medan magnet melindungi sistem navigasi satelit, telekomunikasi, dan jaringan listrik dari badai matahari."
+    },
+    intiDalam: {
+      name: "Inti Dalam (Inner Core)",
+      depth: "5.150 – 6.371 km",
+      temp: "5.200°C – 5.500°C",
+      desc: "Bola logam besi-nikel padat berjari-jari ±1.220 km. Meskipun suhunya setara permukaan Matahari, tekanan ekstrem (>3,6 juta atm) memaksa atom-atomnya tetap memadat.",
+      mitigasi: "Relevansi Keahlian: Menjaga kestabilan rotasi sumbu Bumi dan sumber panas utama penggerak dinamika internal planet."
+    }
+  };
+
+  // Submateri 2: Urutan Proses Terjadinya Pasang Purnama (Spring Tide)
+  const S2_STEPS = [
+    "Matahari, Bumi, dan Bulan berada pada satu garis lurus (fase Bulan Baru atau Purnama).",
+    "Gaya tarik gravitasi Matahari dan Bulan bekerja searah saling menguatkan terhadap massa air laut.",
+    "Terjadi tarikan maksimum pada hidrosfer sehingga permukaan air laut naik jauh lebih tinggi dari rata-rata.",
+    "Wilayah pesisir mengalami pasang tertinggi (pasang purnama) yang perlu diwaspadai saat cuaca ekstrem."
+  ];
+
+  // Submateri 3: Menjodohkan Karakteristik Tata Surya
+  const S3_LEFT = [
+    { id: "L1", text: "Planet Kebumian (Merkurius–Mars)" },
+    { id: "L2", text: "Sabuk Asteroid Utama" },
+    { id: "L3", text: "Planet Raksasa Gas (Jupiter–Saturnus)" },
+    { id: "L4", text: "Komet Berekor Panjang" }
+  ];
+  const S3_RIGHT = [
+    { id: "R2", match: "L2", text: "Terletak di antara orbit Mars dan Jupiter" },
+    { id: "R4", match: "L4", text: "Tersusun dari es dan debu yang menyublim saat mendekati Matahari" },
+    { id: "R1", match: "L1", text: "Permukaan berbatu padat, berukuran relatif kecil, dan dekat Matahari" },
+    { id: "R3", match: "L3", text: "Didominasi gas hidrogen-helium, memiliki banyak satelit dan cincin" }
+  ];
+
+  // Submateri 4: Klasifikasi Benar / Salah
+  const S4_STATEMENTS = [
+    {
+      text: "Cuaca menggambarkan kondisi atmosfer jangka pendek di wilayah sempit, sedangkan iklim adalah pola rata-rata cuaca selama minimal 30 tahun.",
+      correct: true,
+      reason: "Benar! Prakiraan cuaca harian berlaku untuk jam/hari, sedangkan perubahan iklim dianalisis dalam rentang puluhan tahun."
+    },
+    {
+      text: "Efek rumah kaca alami sepenuhnya berbahaya bagi Bumi sehingga seluruh gas rumah kaca harus dihilangkan dari atmosfer.",
+      correct: false,
+      reason: "Salah! Efek rumah kaca alami menjaga suhu Bumi tetap hangat (±15°C) agar layak huni. Yang berbahaya adalah peningkatan emisi berlebih akibat aktivitas manusia."
+    },
+    {
+      text: "Mitigasi struktural bencana banjir dapat dilakukan dengan membuat sumur resapan, biopori, dan menjaga daerah aliran sungai (DAS).",
+      correct: true,
+      reason: "Benar! Rekayasa fisik dan tata kelola lingkungan tersebut meningkatkan daya serap tanah dan mengurangi limpasan air permukaan."
+    }
+  ];
+
+  // Slide 5: 3 Soal Studi Kasus Analitis
+  const QUIZ_QUESTIONS = [
+    {
+      badge: "Studi Kasus 1 • Struktur Bumi & Mitigasi Konstruksi",
+      question: "Sebuah tim teknisi sipil merencanakan pembangunan gedung sekolah 4 lantai di wilayah pesisir selatan Pulau Jawa yang berdekatan dengan zona subduksi Lempeng Indo-Australia dan Eurasia. Tindakan ilmiah dan mitigasi paling tepat berdasarkan konsep struktur Bumi adalah...",
+      options: [
+        "Membangun fondasi dangkal karena lapisan kerak samudra di selatan Jawa bersifat statis dan tidak pernah bergeser.",
+        "Menerapkan struktur bangunan tahan gempa (elastis) dan menetapkan jalur evakuasi vertikal untuk mengantisipasi gempa megathrust dan tsunami.",
+        "Menggali fondasi hingga menembus lapisan mantel atas agar bangunan tertanam kuat pada batuan silikat cair.",
+        "Menghindari penggunaan besi baja karena medan magnet inti luar Bumi akan menarik seluruh struktur gedung ke bawah."
+      ],
+      correct: 1,
+      explanation: "Zona subduksi merupakan pertemuan lempeng tektonik aktif yang menyimpan energi regangan besar. Ketika energi dilepaskan, terjadi gempa tektonik yang berpotensi memicu tsunami di wilayah pesisir, sehingga desain bangunan tahan gempa dan jalur evakuasi sangat krusial.",
+      relatedSub: 0
+    },
+    {
+      badge: "Studi Kasus 2 • Gravitasi, Pasang Surut & Logistik Pelabuhan",
+      question: "Seorang operator logistik pelabuhan memantau kalender astronomi dan menemukan bahwa malam ini terjadi fase Bulan Purnama bersamaan dengan angin kencang menuju daratan. Analisis fenomena antariksa dan dampak operasional yang paling akurat adalah...",
+      options: [
+        "Gravitasi Bulan dan Matahari saling meniadakan sehingga air laut surut ekstrem dan kapal tidak dapat bersandar.",
+        "Posisi Matahari–Bumi–Bulan sejajar memicu pasang purnama (spring tide); bila ditambah angin darat, berisiko menimbulkan banjir rob di dermaga.",
+        "Rotasi Bumi melambat drastis saat Bulan Purnama sehingga gaya sentrifugal menarik air laut menjauhi garis pantai.",
+        "Gravitasi Matahari lebih dominan daripada Bulan sehingga pasang surut hanya dipengaruhi oleh jarak Bumi ke Matahari."
+      ],
+      correct: 1,
+      explanation: "Saat Bulan Purnama, gaya gravitasi Bulan dan Matahari berada pada satu garis lurus sehingga resultan tarikannya terhadap lautan mencapai titik maksimum (pasang purnama/spring tide). Kombinasi pasang tinggi dan gelombang angin memicu risiko banjir rob.",
+      relatedSub: 1
+    },
+    {
+      badge: "Studi Kasus 3 • Cuaca, Iklim & Keberlanjutan Lingkungan",
+      question: "Kawasan industri perkotaan mengalami peningkatan suhu udara lokal (Urban Heat Island) serta genangan air setiap kali hujan berintensitas tinggi turun selama 2 jam. Solusi terpadu berbasis pemahaman atmosfer dan tata ruang yang paling efektif adalah...",
+      options: [
+        "Mengganti seluruh permukaan jalan aspal dengan beton kedap air agar air hujan langsung mengalir cepat ke selokan kecil.",
+        "Menambah ruang terbuka hijau (RTH), sistem drainase terpadu, serta sumur resapan untuk menurunkan suhu permukaan dan meningkatkan infiltrasi air.",
+        "Memasang atap seng reflektif tanpa ventilasi pada seluruh bangunan pabrik agar panas matahari dipantulkan ke lapisan stratosfer.",
+        "Menghentikan pemantauan prakiraan cuaca harian karena hujan lokal tidak memiliki hubungan dengan tata guna lahan."
+      ],
+      correct: 1,
+      explanation: "Permukaan kedap air (aspal/beton) menyerap panas dan menghalangi resapan air. Ruang terbuka hijau (RTH) menurunkan suhu mikroklimat melalui evapotranspirasi, sementara sumur resapan memulihkan siklus hidrologi lokal.",
+      relatedSub: 3
+    }
+  ];
+
+  // =========================================================================
+  // 6. RENDERER SETIAP SLIDE
+  // =========================================================================
+  function render() {
+    updateChrome();
+    const container = document.getElementById('app-content');
+
+    // Reset padding khusus untuk cover
+    if (state.currentSlide === 'cover') {
+      container.style.padding = '0';
+      renderCover(container);
+      return;
+    } else {
+      container.style.padding = '20px 32px';
+    }
+
+    // Atur label tombol Next
+    const btnNext = document.getElementById('btn-next');
+    if (state.currentSlide === 'refleksi') {
+      btnNext.textContent = "Selesai & Ke Menu";
+    } else {
+      btnNext.textContent = "Lanjut →";
+    }
+
+    if (state.currentSlide === 'menu') renderMenu(container);
+    else if (state.currentSlide === 'tp') renderTP(container);
+    else if (state.currentSlide === 'materi') renderMateri(container);
+    else if (state.currentSlide === 'latihan') renderLatihan(container);
+    else if (state.currentSlide === 'refleksi') renderRefleksi(container);
+  }
+
+  // --- SLIDE 1: SAMPUL ---
+  function renderCover(container) {
+    container.innerHTML = `
+      <div class="cover-slide">
+        <div class="cover-info">
+          <div class="cover-tag">PROJEK IPAS • FASE E / KELAS X</div>
+          <h1 class="cover-title">Bumi dan Antariksa</h1>
+          <p class="cover-subtitle">
+            Eksplorasi ilmiah mengenai struktur lapisan Bumi, dinamika gravitasi benda langit, sistem Tata Surya, serta mitigasi bencana kebumian dan perubahan iklim.
+          </p>
+          <div class="cover-meta">
+            <div class="meta-item">
+              <span>Pengembang Modul</span>
+              <strong>TRIANTO PANJI PURNOMO</strong>
+            </div>
+            <div class="meta-item">
+              <span>Platform</span>
+              <strong>Ruang Murid • MPI Interaktif</strong>
+            </div>
+          </div>
+          <button class="btn btn-start" id="btn-start-learn">Mulai Pembelajaran →</button>
         </div>
-        <div id="quiz-feedback" style="margin-top:8px; font-weight:600;"></div>
-      </div>
-      <div class="conclusion-box">
-        <strong>Rangkuman Konsep Utama IPAS:</strong><br>
-        1. Gaya gravitasi berbanding lurus dengan massa benda dan berbanding terbalik dengan kuadrat jarak (F = G·M·m / r²).<br>
-        2. Planet yang lebih dekat ke Matahari (seperti Merkurius) mengalami gravitasi lebih kuat sehingga wajib bergerak lebih cepat agar orbitnya tetap stabil.<br>
-        3. Skala tata surya didominasi oleh ruang kosong dengan jarak antarplanet yang jauh lebih besar daripada diameter planet itu sendiri.
-      </div>
-      <div style="display:flex; justify-content:flex-end;">
-        <button class="btn btn-primary" id="close-modal">Tutup & Kembali ke Lab</button>
+        <div class="cover-visual" aria-hidden="true">
+          <div class="orbit-ring orbit-3"></div>
+          <div class="orbit-ring orbit-2">
+            <div class="planet-dot p-saturn"></div>
+          </div>
+          <div class="orbit-ring orbit-1">
+            <div class="planet-dot p-earth"></div>
+          </div>
+          <div class="sun-core"></div>
+        </div>
       </div>
     `;
-    modalOverlay.style.display = "flex";
+    document.getElementById('btn-start-learn').addEventListener('click', () => {
+      navigateTo('menu');
+    });
+  }
 
-    document.querySelectorAll(".quiz-option").forEach(opt => {
-      opt.addEventListener("click", () => {
-        const isCorrect = opt.dataset.correct === "true";
-        document.querySelectorAll(".quiz-option").forEach(o => o.classList.remove("correct", "wrong"));
-        if (isCorrect) {
-          opt.classList.add("correct");
-          document.getElementById("quiz-feedback").innerHTML = "<span style='color:#34d399;'>✅ Tepat sekali! Keseimbangan vektor kecepatan tangensial dan percepatan gravitasi sentripetal menjaga planet tetap pada orbitnya.</span>";
-        } else {
-          opt.classList.add("wrong");
-          document.getElementById("quiz-feedback").innerHTML = "<span style='color:#fb7185;'>❌ Kurang tepat. Coba perhatikan kembali vektor hijau (kecepatan) dan vektor merah (gravitasi) pada simulasi!</span>";
-        }
+  // --- SLIDE 2: MENU PEMBELAJARAN ---
+  function renderMenu(container) {
+    const doneSubCount = state.submateriCompleted.filter(Boolean).length;
+    const quizAnsweredCount = state.quizAnswers.filter(a => a !== null).length;
+    const reflDone = state.selfEval.every(v => v !== null);
+
+    const tpStatus = state.visitedTP
+      ? `<span class="status-pill status-done">✓ Sudah Dibaca</span>`
+      : `<span class="status-pill status-todo">Belum Dibuka</span>`;
+
+    const matStatus = doneSubCount === 4
+      ? `<span class="status-pill status-done">✓ Selesai (4/4)</span>`
+      : doneSubCount > 0
+        ? `<span class="status-pill status-progress">Berjalan (${doneSubCount}/4)</span>`
+        : `<span class="status-pill status-todo">0/4 Submateri</span>`;
+
+    const quizStatus = quizAnsweredCount === 3
+      ? `<span class="status-pill status-done">✓ Selesai (3/3)</span>`
+      : quizAnsweredCount > 0
+        ? `<span class="status-pill status-progress">Dikerjakan (${quizAnsweredCount}/3)</span>`
+        : `<span class="status-pill status-todo">Belum Dikerjakan</span>`;
+
+    const refStatus = reflDone
+      ? `<span class="status-pill status-done">✓ Terisi Lengkap</span>`
+      : `<span class="status-pill status-todo">Menunggu Evaluasi</span>`;
+
+    const subChipsHTML = SUBMATERI_DATA.map((sub, i) => `
+      <span class="sub-chip ${state.submateriCompleted[i] ? 'done' : ''}">
+        ${state.submateriCompleted[i] ? '✓' : '•'} ${sub.shortTitle}
+      </span>
+    `).join('');
+
+    container.innerHTML = `
+      <div style="margin-bottom: 6px;">
+        <h2 style="font-size: 22px; font-weight: 800; color: var(--primary);">Alur Belajar Bertahap</h2>
+        <p style="font-size: 15px; color: var(--text-muted);">Ikuti urutan modul dari 1 hingga 4 untuk membangun pemahaman ilmiah yang utuh.</p>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-card" id="card-tp">
+          <div>
+            <div class="menu-card-top">
+              <div class="menu-icon">01</div>
+              ${tpStatus}
+            </div>
+            <h3>Tujuan Pembelajaran</h3>
+            <p>Memahami capaian kompetensi ilmiah, alur penyelidikan konsep, serta keterkaitannya dengan mitigasi risiko.</p>
+          </div>
+          <div style="margin-top: 14px; font-weight: 700; color: var(--primary-light); font-size: 14px;">Buka Capaian Belajar →</div>
+        </div>
+
+        <div class="menu-card" id="card-materi">
+          <div>
+            <div class="menu-card-top">
+              <div class="menu-icon">02</div>
+              ${matStatus}
+            </div>
+            <h3>Materi Lengkap (4 Submateri)</h3>
+            <p>Pendalaman konsep ringkas dilengkapi diagram interaktif dan aktivitas pemahaman langsung di setiap bagian.</p>
+            <div class="sub-list-preview">${subChipsHTML}</div>
+          </div>
+          <div style="margin-top: 14px; font-weight: 700; color: var(--primary-light); font-size: 14px;">Eksplorasi Materi →</div>
+        </div>
+
+        <div class="menu-card" id="card-latihan">
+          <div>
+            <div class="menu-card-top">
+              <div class="menu-icon">03</div>
+              ${quizStatus}
+            </div>
+            <h3>Latihan Soal Studi Kasus</h3>
+            <p>Uji kemampuan analisis ilmiah melalui 3 studi kasus kontekstual terkait konstruksi, pelabuhan, dan lingkungan.</p>
+          </div>
+          <div style="margin-top: 14px; font-weight: 700; color: var(--primary-light); font-size: 14px;">Mulai Latihan Kasus →</div>
+        </div>
+
+        <div class="menu-card" id="card-refleksi">
+          <div>
+            <div class="menu-card-top">
+              <div class="menu-icon">04</div>
+              ${refStatus}
+            </div>
+            <h3>Refleksi Pembelajaran</h3>
+            <p>Penilaian pemahaman mandiri per submateri beserta rekomendasi otomatis untuk meninjau ulang bagian yang belum dikuasai.</p>
+          </div>
+          <div style="margin-top: 14px; font-weight: 700; color: var(--primary-light); font-size: 14px;">Isi Refleksi Diri →</div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('card-tp').addEventListener('click', () => navigateTo('tp'));
+    document.getElementById('card-materi').addEventListener('click', () => navigateTo('materi', state.activeSubmateri));
+    document.getElementById('card-latihan').addEventListener('click', () => navigateTo('latihan'));
+    document.getElementById('card-refleksi').addEventListener('click', () => navigateTo('refleksi'));
+  }
+
+  // --- SLIDE 3: TUJUAN PEMBELAJARAN ---
+  function renderTP(container) {
+    container.innerHTML = `
+      <div class="tp-banner">
+        <h2>Capaian Tujuan Pembelajaran (Projek IPAS • Fase E)</h2>
+        <p>“Peserta didik mampu menjelaskan fenomena secara ilmiah, melakukan penyelidikan, dan mengaitkannya dengan mitigasi risiko maupun bidang keahlian.”</p>
+      </div>
+      <div style="margin-bottom: 12px; font-weight: 700; color: var(--text-main); font-size: 16px;">
+        Peta Alur Eksplorasi 4 Submateri (Ketuk kartu untuk langsung menuju submateri):
+      </div>
+      <div class="roadmap-grid">
+        ${SUBMATERI_DATA.map((sub, idx) => `
+          <div class="roadmap-step">
+            <div>
+              <div class="step-num">${idx + 1}</div>
+              <h4>${sub.title}</h4>
+              <p>${sub.summary}</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-goto-sub="${idx}">Pelajari Bagian ${idx + 1} →</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-goto-sub]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(e.currentTarget.getAttribute('data-goto-sub'), 10);
+        navigateTo('materi', idx);
+      });
+    });
+  }
+
+  // --- SLIDE 4: MATERI LENGKAP (4 SUBMATERI BERTAHAP) ---
+  function renderMateri(container) {
+    const idx = state.activeSubmateri;
+
+    const tabsHTML = SUBMATERI_DATA.map((sub, i) => `
+      <button class="tab-pill ${i === idx ? 'active' : ''} ${state.submateriCompleted[i] ? 'completed' : ''}" data-tab="${i}">
+        <span>${sub.shortTitle}</span>
+        <span>${state.submateriCompleted[i] ? '✓' : (i + 1)}</span>
+      </button>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="submateri-tabs">${tabsHTML}</div>
+      <div class="materi-split" id="submateri-workspace"></div>
+    `;
+
+    container.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        state.activeSubmateri = parseInt(e.currentTarget.getAttribute('data-tab'), 10);
+        render();
       });
     });
 
-    document.getElementById("close-modal").onclick = () => modalOverlay.style.display = "none";
-  });
+    const workspace = document.getElementById('submateri-workspace');
+    if (idx === 0) renderSub1(workspace);
+    else if (idx === 1) renderSub2(workspace);
+    else if (idx === 2) renderSub3(workspace);
+    else if (idx === 3) renderSub4(workspace);
+  }
 
-  // --- INISIALISASI AWAL ---
-  window.addEventListener("resize", resizeCanvas);
-  initStars();
-  resizeCanvas();
-  resetSimulation(false);
-  requestAnimationFrame(animationLoop);
+  // SUBMATERI 1: STRUKTUR & LAPISAN BUMI (Interaksi: Klik Eksplorasi Lapisan)
+  function renderSub1(workspace) {
+    const exploredCount = Object.values(state.s1Explored).filter(Boolean).length;
+    const selectedData = state.s1Selected ? LAYER_INFO[state.s1Selected] : null;
+
+    workspace.innerHTML = `
+      <div class="panel-box">
+        <div class="panel-title">🌍 Konsep Dasar Struktur Internal Bumi</div>
+        <p class="concept-text">
+          Bumi tersusun atas empat lapisan konsentris utama yang dibedakan berdasarkan <strong>komposisi kimia</strong> dan <strong>sifat mekaniknya</strong> (wujud padat atau cair).
+        </p>
+        <ul class="concept-list">
+          <li><strong>Kerak Bumi (Litosfer atas):</strong> Lapisan batuan terluar yang kaku dan terpecah menjadi lempeng-lempeng tektonik.</li>
+          <li><strong>Mantel Bumi:</strong> Lapisan batuan silikat panas yang mengalami arus konveksi lambat sehingga mendorong pergerakan lempeng.</li>
+          <li><strong>Inti Luar:</strong> Logam besi-nikel cair yang berputar menghasilkan medan magnet pelindung Bumi.</li>
+          <li><strong>Inti Dalam:</strong> Inti besi-nikel padat akibat tekanan gravitasi ekstrem di pusat Bumi.</li>
+        </ul>
+        <div class="feedback-box fb-info">
+          <strong>Kaitan Mitigasi:</strong> Pergerakan lempeng tektonik di batas kerak Bumi menjadi penyebab utama gempa tektonik dan pembentukan gunung api di Indonesia (Cincin Api Pasifik).
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">🔍 Interaksi 1: Eksplorasi Lapisan Bumi (${exploredCount}/4)</div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px;">
+          Ketuk setiap lapisan penampang Bumi di bawah ini untuk menyelidiki kedalaman, suhu, dan dampaknya:
+        </p>
+        <div class="earth-layers-wrap">
+          <div class="layer-stack">
+            <button class="layer-btn l-kerak ${state.s1Selected === 'kerak' ? 'selected' : ''}" data-layer="kerak">
+              <span>1. Kerak Bumi (Crust)</span>
+              <span>${state.s1Explored.kerak ? '✓ Tereksplorasi' : 'Ketuk Detail →'}</span>
+            </button>
+            <button class="layer-btn l-mantel ${state.s1Selected === 'mantel' ? 'selected' : ''}" data-layer="mantel">
+              <span>2. Mantel Bumi (Mantle)</span>
+              <span>${state.s1Explored.mantel ? '✓ Tereksplorasi' : 'Ketuk Detail →'}</span>
+            </button>
+            <button class="layer-btn l-inti-luar ${state.s1Selected === 'intiLuar' ? 'selected' : ''}" data-layer="intiLuar">
+              <span>3. Inti Luar (Outer Core)</span>
+              <span>${state.s1Explored.intiLuar ? '✓ Tereksplorasi' : 'Ketuk Detail →'}</span>
+            </button>
+            <button class="layer-btn l-inti-dalam ${state.s1Selected === 'intiDalam' ? 'selected' : ''}" data-layer="intiDalam">
+              <span>4. Inti Dalam (Inner Core)</span>
+              <span>${state.s1Explored.intiDalam ? '✓ Tereksplorasi' : 'Ketuk Detail →'}</span>
+            </button>
+          </div>
+        </div>
+
+        ${selectedData ? `
+          <div class="feedback-box fb-success" style="margin-top: 12px;">
+            <strong>${selectedData.name}</strong> (Kedalaman: ${selectedData.depth} | Suhu: ${selectedData.temp})<br>
+            ${selectedData.desc}<br>
+            <span style="display:inline-block; margin-top:4px; font-weight:700;">${selectedData.mitigasi}</span>
+          </div>
+        ` : `
+          <div class="feedback-box fb-info" style="margin-top: 12px;">
+            Silakan ketuk salah satu lapisan di atas untuk menampilkan data ilmiahnya. Eksplorasi keempat lapisan untuk menuntaskan submateri ini.
+          </div>
+        `}
+      </div>
+    `;
+
+    workspace.querySelectorAll('[data-layer]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const key = e.currentTarget.getAttribute('data-layer');
+        state.s1Selected = key;
+        state.s1Explored[key] = true;
+        if (Object.values(state.s1Explored).every(Boolean)) {
+          state.submateriCompleted[0] = true;
+        }
+        render();
+      });
+    });
+  }
+
+  // SUBMATERI 2: GRAVITASI & GERAK BENDA LANGIT (Interaksi: Mengurutkan Langkah Naik/Turun)
+  function renderSub2(workspace) {
+    workspace.innerHTML = `
+      <div class="panel-box">
+        <div class="panel-title">🛰️ Konsep Gravitasi & Dinamika Bumi–Bulan</div>
+        <p class="concept-text">
+          Hukum Gravitasi Universal Newton menyatakan bahwa setiap dua benda bermassa saling tarik-menarik sebanding dengan massa keduanya dan berbanding terbalik dengan kuadrat jaraknya.
+        </p>
+        <ul class="concept-list">
+          <li><strong>Rotasi Bumi (23 jam 56 menit):</strong> Menyebabkan pergantian siang-malam, pembelokan arah angin (efek Coriolis), dan perbedaan zona waktu.</li>
+          <li><strong>Revolusi Bumi (365,25 hari):</strong> Dengan kemiringan sumbu 23,5°, revolusi memicu pergantian musim di belahan Bumi utara dan selatan.</li>
+          <li><strong>Gaya Pasang Surut:</strong> Tarikan gravitasi Bulan dan Matahari terhadap lautan menyebabkan pasang purnama (saat sejajar) dan pasang perbani (saat tegak lurus).</li>
+        </ul>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">↕️ Interaksi 2: Susun Urutan Terjadinya Pasang Purnama</div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px;">
+          Gunakan tombol <strong>▲</strong> (Naik) dan <strong>▼</strong> (Turun) untuk mengurutkan tahapan fenomena pasang air laut maksimum dari awal hingga dampaknya:
+        </p>
+        <div class="sort-list">
+          ${state.s2Order.map((stepIdx, pos) => `
+            <div class="sort-item">
+              <span style="font-weight: 800; color: var(--primary); width: 22px;">${pos + 1}.</span>
+              <span class="sort-item-text">${S2_STEPS[stepIdx]}</span>
+              <div class="sort-controls">
+                <button class="btn-move" data-move="up" data-pos="${pos}" ${pos === 0 ? 'disabled' : ''} aria-label="Geser ke atas">▲</button>
+                <button class="btn-move" data-move="down" data-pos="${pos}" ${pos === state.s2Order.length - 1 ? 'disabled' : ''} aria-label="Geser ke bawah">▼</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-primary btn-sm" id="btn-check-s2">Periksa Urutan</button>
+          <button class="btn btn-secondary btn-sm" id="btn-reset-s2">Acak Ulang</button>
+        </div>
+        ${state.s2Feedback ? `
+          <div class="feedback-box ${state.s2Feedback.ok ? 'fb-success' : 'fb-error'}">
+            ${state.s2Feedback.msg}
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    workspace.querySelectorAll('[data-move]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const dir = e.currentTarget.getAttribute('data-move');
+        const pos = parseInt(e.currentTarget.getAttribute('data-pos'), 10);
+        const targetPos = dir === 'up' ? pos - 1 : pos + 1;
+        const temp = state.s2Order[pos];
+        state.s2Order[pos] = state.s2Order[targetPos];
+        state.s2Order[targetPos] = temp;
+        state.s2Feedback = null;
+        render();
+      });
+    });
+
+    document.getElementById('btn-check-s2').addEventListener('click', () => {
+      const isCorrect = state.s2Order.every((val, index) => val === index);
+      if (isCorrect) {
+        state.s2Feedback = {
+          ok: true,
+          msg: "<strong>Tepat Sekali!</strong> Urutan sebab-akibat sudah logis: posisi sejajar Matahari–Bumi–Bulan menyatukan gaya gravitasi, menarik hidrosfer secara maksimum, dan memicu pasang tertinggi di pesisir."
+        };
+        state.submateriCompleted[1] = true;
+      } else {
+        state.s2Feedback = {
+          ok: false,
+          msg: "<strong>Belum Tepat.</strong> Periksa kembali urutan sebab-akibatnya: mulailah dari posisi geometris benda langit, lalu penggabungan gaya gravitasi, kenaikan permukaan air, hingga dampaknya di pesisir."
+        };
+      }
+      render();
+    });
+
+    document.getElementById('btn-reset-s2').addEventListener('click', () => {
+      state.s2Order = [2, 0, 3, 1];
+      state.s2Feedback = null;
+      render();
+    });
+  }
+
+  // SUBMATERI 3: SISTEM TATA SURYA & ANTARIKSA (Interaksi: Menjodohkan Konsep)
+  function renderSub3(workspace) {
+    const matchedRightIds = Object.values(state.s3Matched);
+
+    workspace.innerHTML = `
+      <div class="panel-box">
+        <div class="panel-title">🪐 Konsep Sistem Tata Surya dan Antariksa</div>
+        <p class="concept-text">
+          Tata Surya berpusat pada Matahari (bintang deret utama yang menyumbang >99,8% massa total sistem) dan dikelilingi oleh planet, satelit, asteroid, serta komet yang mengorbit dalam lintasan elips.
+        </p>
+        <ul class="concept-list">
+          <li><strong>Planet Terestrial (Kebumian):</strong> Merkurius, Venus, Bumi, dan Mars memiliki kerak silikat padat dan kerapatan tinggi.</li>
+          <li><strong>Planet Jovian (Raksasa Gas & Es):</strong> Jupiter, Saturnus, Uranus, dan Neptunus memiliki atmosfer tebal, cincin, dan puluhan satelit.</li>
+          <li><strong>Benda Langit Kecil:</strong> Asteroid mengorbit di antara Mars–Jupiter, sedangkan komet berasal dari Sabuk Kuiper/Awan Oort.</li>
+          <li><strong>Cuaca Antariksa:</strong> Lontaran massa korona Matahari dapat memengaruhi satelit GPS dan komunikasi radio di Bumi.</li>
+        </ul>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">🔗 Interaksi 3: Jodohkan Objek & Karakteristiknya</div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px;">
+          Ketuk satu <strong>Objek Tata Surya</strong> di kolom kiri, lalu ketuk <strong>Karakteristik Ilmiah</strong> yang sesuai di kolom kanan:
+        </p>
+        <div class="match-grid">
+          <div class="match-col">
+            ${S3_LEFT.map(item => {
+              const isMatched = Boolean(state.s3Matched[item.id]);
+              const isActive = state.s3SelectedLeft === item.id;
+              return `
+                <button class="match-card ${isMatched ? 'matched' : ''} ${isActive ? 'active' : ''}"
+                        data-left="${item.id}" ${isMatched ? 'disabled' : ''}>
+                  ${isMatched ? '✓ ' : ''}${item.text}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="match-col">
+            ${S3_RIGHT.map(item => {
+              const isMatched = matchedRightIds.includes(item.id);
+              return `
+                <button class="match-card ${isMatched ? 'matched' : ''}"
+                        data-right="${item.id}" data-match="${item.match}" ${isMatched ? 'disabled' : ''}>
+                  ${isMatched ? '✓ ' : ''}${item.text}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        ${state.s3Feedback ? `
+          <div class="feedback-box ${state.s3Feedback.ok ? 'fb-success' : 'fb-error'}">
+            ${state.s3Feedback.msg}
+          </div>
+        ` : `
+          <div class="feedback-box fb-info">
+            Pasangkan seluruh 4 objek Tata Surya dengan deskripsi ilmiahnya untuk menyelesaikan bagian ini.
+          </div>
+        `}
+      </div>
+    `;
+
+    workspace.querySelectorAll('[data-left]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        state.s3SelectedLeft = e.currentTarget.getAttribute('data-left');
+        state.s3Feedback = null;
+        render();
+      });
+    });
+
+    workspace.querySelectorAll('[data-right]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (!state.s3SelectedLeft) {
+          state.s3Feedback = {
+            ok: false,
+            msg: "Pilih terlebih dahulu salah satu objek di kolom sebelah kiri sebelum memilih pasangannya."
+          };
+          render();
+          return;
+        }
+        const rightId = e.currentTarget.getAttribute('data-right');
+        const expectedLeft = e.currentTarget.getAttribute('data-match');
+
+        if (state.s3SelectedLeft === expectedLeft) {
+          state.s3Matched[state.s3SelectedLeft] = rightId;
+          state.s3SelectedLeft = null;
+          const totalMatched = Object.keys(state.s3Matched).length;
+          if (totalMatched === 4) {
+            state.submateriCompleted[2] = true;
+            state.s3Feedback = {
+              ok: true,
+              msg: "<strong>Luar Biasa!</strong> Seluruh komponen Tata Surya telah berhasil dipasangkan sesuai struktur fisik dan posisinya."
+            };
+          } else {
+            state.s3Feedback = {
+              ok: true,
+              msg: `<strong>Pasangan Tepat!</strong> (${totalMatched}/4 terpasang). Lanjutkan ke objek berikutnya.`
+            };
+          }
+        } else {
+          state.s3Feedback = {
+            ok: false,
+            msg: "<strong>Pasangan Belum Cocok.</strong> Perhatikan kembali komposisi penyusun (batuan, gas, atau es) serta letak orbit objek tersebut."
+          };
+        }
+        render();
+      });
+    });
+  }
+
+  // SUBMATERI 4: CUACA, IKLIM & MITIGASI BENCANA (Interaksi: Klasifikasi Benar/Salah)
+  function renderSub4(workspace) {
+    workspace.innerHTML = `
+      <div class="panel-box">
+        <div class="panel-title">🌦️ Dinamika Atmosfer, Iklim & Mitigasi Bencana</div>
+        <p class="concept-text">
+          Atmosfer Bumi melindungi kehidupan dari radiasi ultraviolet dan mengatur distribusi panas global melalui sirkulasi angin dan siklus hidrologi.
+        </p>
+        <ul class="concept-list">
+          <li><strong>Perbedaan Cuaca & Iklim:</strong> Cuaca bersifat dinamis dalam hitungan jam/hari, sedangkan iklim adalah pola statistik cuaca jangka panjang (≥30 tahun).</li>
+          <li><strong>Pemanasan Global:</strong> Peningkatan gas rumah kaca (CO₂, CH₄) memerangkap radiasi inframerah sehingga memicu cuaca ekstrem dan kenaikan muka laut.</li>
+          <li><strong>Mitigasi Bencana:</strong> Upaya pengurangan risiko bencana melalui mitigasi struktural (infrastruktur tangguh) dan non-struktural (edukasi & sistem peringatan dini).</li>
+        </ul>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">⚖️ Interaksi 4: Evaluasi Pernyataan Ilmiah (Benar / Salah)</div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px;">
+          Tentukan apakah setiap pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu periksa penjelasan ilmiahnya:
+        </p>
+        <div class="tf-list">
+          ${S4_STATEMENTS.map((st, i) => `
+            <div class="tf-row">
+              <div class="tf-statement">${i + 1}. ${st.text}</div>
+              <div class="tf-btns">
+                <button class="tf-choice ${state.s4Answers[i] === true ? 'selected' : ''}" data-tf-idx="${i}" data-tf-val="true">Benar</button>
+                <button class="tf-choice ${state.s4Answers[i] === false ? 'selected' : ''}" data-tf-idx="${i}" data-tf-val="false">Salah</button>
+              </div>
+              ${state.s4Feedback ? `
+                <div style="margin-top: 6px; font-size: 13px; font-weight: 600; color: ${state.s4Answers[i] === st.correct ? 'var(--success)' : 'var(--danger)'};">
+                  ${state.s4Answers[i] === st.correct ? '✓ ' : '✗ '}${st.reason}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-check-s4">Periksa Jawaban</button>
+        ${state.s4Feedback && !state.s4Feedback.allAnswered ? `
+          <div class="feedback-box fb-error">Silakan pilih jawaban Benar atau Salah untuk seluruh 3 pernyataan terlebih dahulu.</div>
+        ` : ''}
+      </div>
+    `;
+
+    workspace.querySelectorAll('[data-tf-idx]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(e.currentTarget.getAttribute('data-tf-idx'), 10);
+        const val = e.currentTarget.getAttribute('data-tf-val') === 'true';
+        state.s4Answers[idx] = val;
+        state.s4Feedback = null;
+        render();
+      });
+    });
+
+    document.getElementById('btn-check-s4').addEventListener('click', () => {
+      if (state.s4Answers.some(a => a === null)) {
+        state.s4Feedback = { allAnswered: false };
+        render();
+        return;
+      }
+      const allCorrect = state.s4Answers.every((ans, i) => ans === S4_STATEMENTS[i].correct);
+      state.s4Feedback = { allAnswered: true, allCorrect };
+      if (allCorrect) {
+        state.submateriCompleted[3] = true;
+      }
+      render();
+    });
+  }
+
+  // --- SLIDE 5: LATIHAN SOAL ANALITIS (3 STUDI KASUS) ---
+  function renderLatihan(container) {
+    const qIdx = state.activeQuestion;
+    const qData = QUIZ_QUESTIONS[qIdx];
+    const userAns = state.quizAnswers[qIdx];
+    const isAnswered = userAns !== null;
+    const isCorrect = userAns === qData.correct;
+
+    container.innerHTML = `
+      <div class="quiz-header-bar">
+        <div>
+          <span style="font-size: 15px; font-weight: 700; color: var(--text-muted);">
+            Pilih Nomor Kasus:
+          </span>
+        </div>
+        <div class="quiz-nav-dots">
+          ${QUIZ_QUESTIONS.map((_, i) => {
+            let cls = 'q-dot';
+            if (i === qIdx) cls += ' active';
+            else if (state.quizAnswers[i] !== null) {
+              cls += state.quizAnswers[i] === QUIZ_QUESTIONS[i].correct ? ' answered-ok' : ' answered-no';
+            }
+            return `<button class="${cls}" data-q="${i}">Kasus ${i + 1}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <div>
+          <div class="case-badge">${qData.badge}</div>
+          <div class="quiz-question">${qData.question}</div>
+
+          <div class="options-grid">
+            ${qData.options.map((opt, optIdx) => {
+              let btnCls = 'option-btn';
+              if (isAnswered && userAns === optIdx) {
+                btnCls += isCorrect ? ' selected-correct' : ' selected-wrong';
+              }
+              const letter = String.fromCharCode(65 + optIdx);
+              return `
+                <button class="${btnCls}" data-opt="${optIdx}">
+                  <strong style="color: var(--primary);">${letter}.</strong>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${isAnswered ? `
+          <div class="feedback-box ${isCorrect ? 'fb-success' : 'fb-error'}" style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+            <div>
+              <strong>${isCorrect ? '✓ Analisis Tepat!' : '✗ Analisis Belum Tepat.'}</strong><br>
+              ${qData.explanation}
+            </div>
+            ${!isCorrect ? `
+              <button class="btn btn-outline btn-sm" style="flex-shrink: 0; background:#fff;" id="btn-review-sub">
+                Tinjau Ulang ${SUBMATERI_DATA[qData.relatedSub].shortTitle} →
+              </button>
+            ` : ''}
+          </div>
+        ` : `
+          <div class="feedback-box fb-info">
+            Pilih salah satu opsi analisis (A, B, C, atau D) di atas untuk melihat umpan balik ilmiahnya.
+          </div>
+        `}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-q]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        state.activeQuestion = parseInt(e.currentTarget.getAttribute('data-q'), 10);
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-opt]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const chosen = parseInt(e.currentTarget.getAttribute('data-opt'), 10);
+        state.quizAnswers[qIdx] = chosen;
+        render();
+      });
+    });
+
+    const reviewBtn = document.getElementById('btn-review-sub');
+    if (reviewBtn) {
+      reviewBtn.addEventListener('click', () => {
+        navigateTo('materi', qData.relatedSub);
+      });
+    }
+  }
+
+  // --- SLIDE 6: REFLEKSI PEMBELAJARAN ---
+  function renderRefleksi(container) {
+    // Kumpulkan submateri yang ditandai "Perlu Diulang" atau belum tuntas
+    const needReviewIndices = [];
+    SUBMATERI_DATA.forEach((_, idx) => {
+      if (state.selfEval[idx] === 'ulang') {
+        needReviewIndices.push(idx);
+      }
+    });
+
+    container.innerHTML = `
+      <div class="refleksi-grid">
+        <div class="panel-box">
+          <div class="panel-title">📋 Evaluasi Pemahaman Diri per Submateri</div>
+          <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">
+            Tandai tingkat penguasaanmu pada setiap submateri secara jujur untuk memetakan langkah belajar berikutnya:
+          </p>
+
+          ${SUBMATERI_DATA.map((sub, i) => `
+            <div class="self-check-item">
+              <div>
+                <div class="self-check-title">${sub.title}</div>
+                <div style="font-size: 12.5px; color: var(--text-muted);">
+                  Status Aktivitas: ${state.submateriCompleted[i] ? '✓ Interaksi Selesai' : '• Belum Tuntas'}
+                </div>
+              </div>
+              <div class="self-check-actions">
+                <button class="btn-status ${state.selfEval[i] === 'paham' ? 'paham' : ''}" data-eval-idx="${i}" data-eval-val="paham">
+                  ✓ Sudah Paham
+                </button>
+                <button class="btn-status ${state.selfEval[i] === 'ulang' ? 'ulang' : ''}" data-eval-idx="${i}" data-eval-val="ulang">
+                  ↺ Perlu Diulang
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-title">🧭 Rekomendasi Tindak Lanjut & Catatan</div>
+
+          ${needReviewIndices.length > 0 ? `
+            <p style="font-size: 13.5px; font-weight: 700; color: var(--warning); margin-bottom: 8px;">
+              Rekomendasi Submateri untuk Ditinjau Ulang:
+            </p>
+            ${needReviewIndices.map(idx => `
+              <div class="rekomendasi-card">
+                <span style="font-size: 13.5px; font-weight: 700; color: #78350f;">
+                  ${SUBMATERI_DATA[idx].title}
+                </span>
+                <button class="btn btn-primary btn-sm" data-jump-sub="${idx}">Buka Materi →</button>
+              </div>
+            `).join('')}
+          ` : `
+            <div class="feedback-box fb-success" style="margin-top: 0; margin-bottom: 14px;">
+              ${state.selfEval.every(v => v === 'paham')
+                ? '<strong>Sangat Baik!</strong> Kamu menyatakan telah memahami seluruh 4 submateri Bumi dan Antariksa.'
+                : 'Pilih status <strong>Sudah Paham</strong> atau <strong>Perlu Diulang</strong> di panel kiri untuk mendapatkan tautan rekomendasi otomatis.'}
+            </div>
+          `}
+
+          <label for="note-input" style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 6px;">
+            Catatan Refleksi Singkat (Keterkaitan dengan Bidang Keahlianmu):
+          </label>
+          <textarea id="note-input" class="reflection-note" placeholder="Tuliskan satu fenomena Bumi/Antariksa yang paling relevan dengan jurusan atau kehidupan sehari-harimu...">${state.reflectionNote}</textarea>
+
+          <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <button class="btn btn-accent btn-sm" id="btn-save-note">Simpan Catatan Refleksi</button>
+            ${state.reflectionSaved ? `<span style="font-size: 13.5px; font-weight: 700; color: var(--success);">✓ Catatan tersimpan di sesi ini</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-eval-idx]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(e.currentTarget.getAttribute('data-eval-idx'), 10);
+        const val = e.currentTarget.getAttribute('data-eval-val');
+        state.selfEval[idx] = val;
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-jump-sub]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(e.currentTarget.getAttribute('data-jump-sub'), 10);
+        navigateTo('materi', idx);
+      });
+    });
+
+    const noteEl = document.getElementById('note-input');
+    noteEl.addEventListener('input', (e) => {
+      state.reflectionNote = e.target.value;
+      state.reflectionSaved = false;
+    });
+
+    document.getElementById('btn-save-note').addEventListener('click', () => {
+      state.reflectionSaved = true;
+      render();
+    });
+  }
+
+  // Inisialisasi Tampilan Awal
+  render();
 })();
 </script>
 </body>
